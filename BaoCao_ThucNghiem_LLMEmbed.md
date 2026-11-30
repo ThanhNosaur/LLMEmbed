@@ -84,17 +84,23 @@ Mức **96,20%** trong bài gốc là trung bình trên năm bộ dữ liệu th
 |---|---|---:|---:|---:|---:|---:|---:|
 | **R52** *(52 lớp)* | `exp4_ctrl_avgcat` (`Avg+Cat` #11) | 6,96M | 91,91 ± 0,08 | 42,54 | 0,00 | 52,75 | 87,62 |
 | **R52** *(52 lớp)* | `exp3` (Baseline #15) | 25,89M | 93,22 ± 0,04 | 49,85 | 0,00 | 68,54 | 90,34 |
-| **R52** *(52 lớp)* | `exp4_ctrl_weighted` (#15 + Weighted Loss) | 25,89M | 91,43 ± 0,38 | 74,09 | **54,35** | 83,41 | 86,61 |
-| **R52** *(52 lớp)* | `exp4_ctrl_mlp` (MLP cân bằng tham số) | 29,02M | 95,56 ± 0,04 | 72,77 | 39,09 | 89,59 | **92,47** |
-| **R52** *(52 lớp)* | **`exp4` (AG-CMF)** | 29,02M | **95,81 ± 0,21** | **76,94** | 50,72 | **90,43** | 91,53 |
+| **R52** *(52 lớp)* | `exp4_ctrl_weighted` (#15 + Weighted Loss) | 25,89M | 91,43 ± 0,38 | 74,09 | 54,35 | 83,41 | 86,61 |
+| **R52** *(52 lớp)* | `exp4_ctrl_mlp` (Matched MLP + CE) | 29,02M | 95,56 ± 0,04 | 72,77 | 39,09 | 89,59 | 92,47 |
+| **R52** *(52 lớp)* | `exp4` (AG-CMF + CE) | 29,02M | 95,81 ± 0,21 | 76,94 | 50,72 | **90,43** | 91,53 |
+| **R52** *(52 lớp)* | `exp4_ctrl_mlp_la` (Matched MLP + LA τ=1) | 29,02M | 95,99 ± 0,17 | 79,08 | 58,27 | 88,54 | **92,96** |
+| **R52** *(52 lớp)* | **`exp4_la` (AG-CMF + LA τ=1)** | 29,02M | **96,04 ± 0,13** | **80,24** | **61,09** | 89,17 | 92,60 |
 | **Ohsumed** *(23 lớp)* | `exp4_ctrl_avgcat` (`Avg+Cat` #11) | 6,96M | 67,66 ± 2,07 | 50,75 | 0,00 | 29,91 | 63,86 |
 | **Ohsumed** *(23 lớp)* | `exp3` (Baseline #15) | 25,89M | 69,83 ± 0,56 | 58,08 | 0,00 | 48,37 | 66,48 |
 | **Ohsumed** *(23 lớp)* | `exp4_ctrl_weighted` (#15 + Weighted Loss) | 25,89M | 65,45 ± 0,35 | 59,71 | 11,99 | 57,77 | 63,79 |
-| **Ohsumed** *(23 lớp)* | `exp4` (AG-CMF) | 29,02M | 72,58 ± 0,59 | 65,70 | 9,89 | 62,69 | 70,83 |
-| **Ohsumed** *(23 lớp)* | **`exp4_ctrl_mlp`** (MLP cân bằng tham số) | 29,02M | **73,06 ± 0,20** | **66,73** | **20,46** | **64,31** | **70,95** |
+| **Ohsumed** *(23 lớp)* | `exp4_la` (AG-CMF + LA τ=1) | 29,02M | 71,99 ± 0,79 | 65,68 | 10,95 | 62,78 | 70,68 |
+| **Ohsumed** *(23 lớp)* | `exp4` (AG-CMF + CE) | 29,02M | 72,58 ± 0,59 | 65,70 | 9,89 | 62,69 | 70,83 |
+| **Ohsumed** *(23 lớp)* | `exp4_ctrl_mlp_la` (Matched MLP + LA τ=1) | 29,02M | 72,09 ± 0,13 | 65,80 | 12,15 | 63,37 | 70,52 |
+| **Ohsumed** *(23 lớp)* | **`exp4_ctrl_mlp` (Matched MLP + CE)** | 29,02M | **73,06 ± 0,20** | **66,73** | **20,46** | **64,31** | **70,95** |
 
 - **Điểm nhất quán trên cả 2 miền độc lập (`R52` tài chính & `Ohsumed` y khoa):** `Baseline #15` và `Avg+Cat` đều sụp hoàn toàn ở lớp hiếm (`Rare F1 = 0,00%`), còn `weighted loss` đánh đổi mạnh `Accuracy` (`-4,38` đến `-7,13` điểm %) mà vẫn thua `Macro-F1`.
-- **Tách bạch đóng góp:** Phần lớn bước nhảy vượt `#15` đến từ việc bỏ nút thắt cổ chai 49 chiều + Dropout 0,5 bằng đầu hợp nhất giàu dung lượng có `LayerNorm + GELU + Dropout 0,2` (cả `Exp 4` và `Matched MLP` đều đạt được). Riêng cơ chế **self-attention + gating (`AG-CMF`)** vượt rõ `Matched MLP` trên bài toán 52 lớp cực lệch (`R52`: `+4,16` điểm % Macro-F1, `+11,63` điểm % Rare F1), nhưng không vượt `Matched MLP` trên `Ohsumed` 23 lớp (`-1,03` điểm % Macro-F1).
+- **Tách bạch đóng góp 2×2 (`{AG-CMF, Matched MLP} × {CE, LA τ=1}`):**
+  - Trên **`R52`** (52 lớp, 18 lớp cực hiếm `<10` mẫu): `Logit Adjustment (τ=1)` cải thiện mạnh cả hai kiến trúc, nhưng ngay cả khi cùng dùng `LA`, **`AG-CMF + LA`** (`96,04%` Acc / `80,24%` Macro-F1 / `61,09%` Rare F1) vẫn vượt **`Matched MLP + LA`** (`+1,16` điểm % Macro-F1, `+2,82` điểm % Rare F1) và vượt mốc `95,68%` trong Table 2 bài báo gốc ACL 2024 (`+0,36` điểm %).
+  - Trên **`Ohsumed`** (23 lớp, chỉ 1 lớp `<10` mẫu): cả `AG-CMF` lẫn `LA (τ=1)` đều không vượt `Matched MLP + CE` (`73,06%` Acc / `66,73%` Macro-F1), chứng tỏ lợi ích của cả fusion thích nghi và logit adjustment đều phụ thuộc mức độ lệch đuôi dài của bài toán.
 
 ## 5. Giới hạn khi diễn giải & Phạm vi kết luận
 

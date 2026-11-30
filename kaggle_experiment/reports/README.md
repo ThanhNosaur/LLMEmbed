@@ -17,25 +17,29 @@ This directory retains the core experiments directly supporting the main study (
 
 All five heads below share the exact same pre-extracted FP16 embeddings, train/val/test split, seeds, and validation-accuracy checkpoint selection. Frequency buckets are pre-registered by training-split class count: `Rare (<10)`, `Medium (10–49)`, `Frequent (>=50)`.
 
-### R52 (52 classes — [manifest](r52_full_fp16_controls_v2/run_manifest.json))
+### R52 (52 classes — [CE controls](r52_full_fp16_controls_v2/run_manifest.json), [LA controls](r52_full_fp16_la_v1/run_manifest.json))
 
 | Experiment | Params | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `exp4_ctrl_avgcat` (Table 1 #11 `Avg+Cat`) | 6.96M | 91.91% ± 0.08% | 42.54% | 0.00% | 52.75% | 87.62% |
 | `exp3` (Baseline #15) | 25.89M | 93.22% ± 0.04% | 49.85% | 0.00% | 68.54% | 90.34% |
-| `exp4_ctrl_weighted` (#15 + Class-Weighted Loss) | 25.89M | 91.43% ± 0.38% | 74.09% | **54.35%** | 83.41% | 86.61% |
-| `exp4_ctrl_mlp` (Parameter-Matched MLP) | 29.02M | 95.56% ± 0.04% | 72.77% | 39.09% | 89.59% | **92.47%** |
-| **`exp4` (AG-CMF)** | 29.02M | **95.81%** ± 0.21% | **76.94%** | 50.72% | **90.43%** | 91.53% |
+| `exp4_ctrl_weighted` (#15 + Class-Weighted Loss) | 25.89M | 91.43% ± 0.38% | 74.09% | 54.35% | 83.41% | 86.61% |
+| `exp4_ctrl_mlp` (Matched MLP + CE) | 29.02M | 95.56% ± 0.04% | 72.77% | 39.09% | 89.59% | 92.47% |
+| `exp4` (AG-CMF + CE) | 29.02M | 95.81% ± 0.21% | 76.94% | 50.72% | **90.43%** | 91.53% |
+| `exp4_ctrl_mlp_la` (Matched MLP + LA τ=1) | 29.02M | 95.99% ± 0.17% | 79.08% | 58.27% | 88.54% | **92.96%** |
+| **`exp4_la` (AG-CMF + LA τ=1)** | 29.02M | **96.04%** ± 0.13% | **80.24%** | **61.09%** | 89.17% | 92.60% |
 
-### Ohsumed (23 medical classes — [manifest](ohsumed_full_fp16_controls_v1/run_manifest.json))
+### Ohsumed (23 medical classes — [CE controls](ohsumed_full_fp16_controls_v1/run_manifest.json), [LA controls](ohsumed_full_fp16_la_v1/run_manifest.json))
 
 | Experiment | Params | Accuracy | Macro-F1 | Rare F1 (`<10`, 1 cls) | Medium F1 (`10–49`, 7 cls) | Frequent F1 (`>=50`, 15 cls) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `exp4_ctrl_avgcat` (Table 1 #11 `Avg+Cat`) | 6.96M | 67.66% ± 2.07% | 50.75% | 0.00% | 29.91% | 63.86% |
 | `exp3` (Baseline #15) | 25.89M | 69.83% ± 0.56% | 58.08% | 0.00% | 48.37% | 66.48% |
 | `exp4_ctrl_weighted` (#15 + Class-Weighted Loss) | 25.89M | 65.45% ± 0.35% | 59.71% | 11.99% | 57.77% | 63.79% |
-| `exp4` (AG-CMF) | 29.02M | 72.58% ± 0.59% | 65.70% | 9.89% | 62.69% | 70.83% |
-| **`exp4_ctrl_mlp`** (Parameter-Matched MLP) | 29.02M | **73.06%** ± 0.20% | **66.73%** | **20.46%** | **64.31%** | **70.95%** |
+| `exp4_la` (AG-CMF + LA τ=1) | 29.02M | 71.99% ± 0.79% | 65.68% | 10.95% | 62.78% | 70.68% |
+| `exp4` (AG-CMF + CE) | 29.02M | 72.58% ± 0.59% | 65.70% | 9.89% | 62.69% | 70.83% |
+| `exp4_ctrl_mlp_la` (Matched MLP + LA τ=1) | 29.02M | 72.09% ± 0.13% | 65.80% | 12.15% | 63.37% | 70.52% |
+| **`exp4_ctrl_mlp` (Matched MLP + CE)** | 29.02M | **73.06%** ± 0.20% | **66.73%** | **20.46%** | **64.31%** | **70.95%** |
 
 ## 3. Additional FP16 Reference Runs (100 epochs)
 

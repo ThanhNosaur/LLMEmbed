@@ -18,7 +18,8 @@ def parser():
     p.add_argument('--datasets', nargs='+', choices=EXPECTED, default=['sst2'])
     p.add_argument('--experiments', nargs='+',
                    choices=['exp0', 'exp1', 'exp2', 'exp3', 'exp4', 'exp5b', 'exp5c',
-                            'exp4_ctrl_avgcat', 'exp4_ctrl_mlp', 'exp4_ctrl_weighted'],
+                            'exp4_ctrl_avgcat', 'exp4_ctrl_mlp', 'exp4_ctrl_weighted',
+                            'exp4_la', 'exp4_ctrl_mlp_la'],
                    default=['exp0', 'exp1', 'exp2', 'exp3', 'exp4'])
     p.add_argument('--output', type=Path, default=Path('runs'))
     p.add_argument('--data-dir', type=Path)
@@ -64,15 +65,17 @@ def parser():
 def experiment_matrix(args):
     experiments = []
     for name in args.experiments:
-        is_ctrl = name.startswith('exp4_ctrl_')
-        fusion_type = 'mlp' if name == 'exp4_ctrl_mlp' else 'adaptive' if name in ('exp4', 'exp5b', 'exp5c') else 'baseline'
+        is_ctrl = name.startswith('exp4_ctrl_') or name == 'exp4_la'
+        fusion_type = ('mlp' if name in ('exp4_ctrl_mlp', 'exp4_ctrl_mlp_la')
+                       else 'adaptive' if name in ('exp4', 'exp4_la', 'exp5b', 'exp5c') else 'baseline')
         fusion_id = 11 if name == 'exp4_ctrl_avgcat' else 15 if name == 'exp4_ctrl_weighted' else args.fusion
         experiments.append(dict(name=name, stride=1 if name == 'exp0' else args.stride,
             cot=name not in ('exp0', 'exp1'),
             chunked=is_ctrl or name in ('exp3', 'exp4', 'exp5b', 'exp5c'),
-            adaptive=name in ('exp4', 'exp5b', 'exp5c'),
+            adaptive=name in ('exp4', 'exp4_la', 'exp5b', 'exp5c'),
             fusion_type=fusion_type,
             class_weighted=name == 'exp4_ctrl_weighted',
+            logit_adjust_tau=1.0 if name in ('exp4_la', 'exp4_ctrl_mlp_la') else 0.0,
             fusion=fusion_id,
             llama=args.next_model if name == 'exp5c' else args.llama_model,
             bert=args.deberta_model if name in ('exp5b', 'exp5c') else args.bert_model,

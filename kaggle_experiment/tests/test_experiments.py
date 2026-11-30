@@ -267,15 +267,22 @@ class ControlExperimentsTests(unittest.TestCase):
 
     def test_controls_share_exact_extraction_spec_with_exp4(self):
         args = parser().parse_args(['--datasets', 'r52', '--experiments',
-                                    'exp4', 'exp4_ctrl_avgcat', 'exp4_ctrl_mlp', 'exp4_ctrl_weighted'])
+                                    'exp4', 'exp4_ctrl_avgcat', 'exp4_ctrl_mlp', 'exp4_ctrl_weighted',
+                                    'exp4_la', 'exp4_ctrl_mlp_la'])
         exps = {e['name']: e for e in experiment_matrix(args)}
-        for ctrl in ('exp4_ctrl_avgcat', 'exp4_ctrl_mlp', 'exp4_ctrl_weighted'):
+        for ctrl in ('exp4_ctrl_avgcat', 'exp4_ctrl_mlp', 'exp4_ctrl_weighted', 'exp4_la', 'exp4_ctrl_mlp_la'):
             for src in ('llama', 'bert', 'roberta'):
                 self.assertEqual(extraction_spec(args, 'r52', exps['exp4'], src),
                                  extraction_spec(args, 'r52', exps[ctrl], src))
         self.assertEqual(exps['exp4_ctrl_avgcat']['fusion'], 11)
         self.assertEqual(exps['exp4_ctrl_mlp']['fusion_type'], 'mlp')
         self.assertTrue(exps['exp4_ctrl_weighted']['class_weighted'])
+        self.assertEqual(exps['exp4_la']['logit_adjust_tau'], 1.0)
+        self.assertEqual(exps['exp4_ctrl_mlp_la']['logit_adjust_tau'], 1.0)
+        self.assertEqual(exps['exp4_ctrl_mlp_la']['fusion_type'], 'mlp')
+        from llmembed.train import compute_log_train_prior
+        lp = compute_log_train_prior([0, 0, 0, 1], 2)
+        torch.testing.assert_close(lp.exp().sum(), torch.tensor(1.0))
 
 
 if __name__ == '__main__':

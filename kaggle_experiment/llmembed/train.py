@@ -70,6 +70,13 @@ def compute_class_weights(train_labels, classes):
     return torch.tensor(weights, dtype=torch.float32)
 
 
+def compute_log_train_prior(train_labels, classes):
+    counts = np.bincount(train_labels, minlength=classes).astype(np.float64)
+    if counts.shape[0] != classes or (counts == 0).any():
+        raise ValueError('Every class must have at least one training example for logit adjustment.')
+    return torch.tensor(np.log(counts / counts.sum()), dtype=torch.float32)
+
+
 def frequency_bucket_f1(labels, predictions, train_labels, classes):
     counts = np.bincount(train_labels, minlength=classes)
     per_class = f1_score(labels, predictions, labels=list(range(classes)), average=None, zero_division=0)
@@ -132,6 +139,8 @@ def train_run(data, caches, experiment, config, output_dir):
     train_labels = [r['label'] for r in data['splits']['train']]
     class_weights = (compute_class_weights(train_labels, classes).to(device)
                      if experiment.get('class_weighted') else None)
+    la_tau = float(experiment.get('logit_adjust_tau', 0.0) or 0.0)
+    log_prior = (compute_log_train_prior(train_labels, classes).to(device) if la_tau > 0 else None)
     optimizer = (torch.optim.Adam(model.parameters(), lr=config['lr']) if author else
                  torch.optim.AdamW(model.parameters(), lr=config['lr'], weight_decay=config['weight_decay']))
     scheduler = None if author else torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, config['epochs'])
@@ -171,7 +180,8 @@ def train_run(data, caches, experiment, config, output_dir):
             if seen % effective == 0:
                 group_size = min(effective, len(datasets['train']) - seen)
             logits, _, _ = model(features, masks)
-            loss = nn.functional.cross_entropy(logits, labels, weight=class_weights, reduction='sum')
+            loss_logits = logits + la_tau * log_prior if log_prior is not None else logits
+            loss = nn.functional.cross_entropy(loss_logits, labels, weight=class_weights, reduction='sum')
             if not torch.isfinite(loss):
                 raise FloatingPointError('Non-finite training loss; cached data/checkpoint preserved.')
             (loss / group_size).backward()
