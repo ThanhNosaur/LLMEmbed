@@ -26,7 +26,6 @@ $$\mathcal{L}_{\text{LA}}(y, f(x)) = \text{CrossEntropy}\!\left(f(x) + \tau \log
 | **Chênh lệch ($\Delta$)** | — | **+2.82 pp** | **+30.39 pp** | **+61.09 pp** | **+20.63 pp** | **+2.26 pp** |
 
 - **Đối chiếu bài báo gốc (LLMEmbed, ACL 2024, Table 2, `#15` trên A100 FP16):** `95.68%` Accuracy trên `R52` → bản cải tiến đạt **`96.04%`** (`+0.36 pp`, lưu ý khác phần cứng/giao thức).
-- **Nguồn số liệu & manifest chi tiết:** [`kaggle_experiment/reports/README.md`](kaggle_experiment/reports/README.md) và [`BaoCao_ThucNghiem_LLMEmbed.md`](BaoCao_ThucNghiem_LLMEmbed.md).
 
 ---
 
@@ -35,16 +34,14 @@ $$\mathcal{L}_{\text{LA}}(y, f(x)) = \text{CrossEntropy}\!\left(f(x) + \tau \log
 ```text
 LLMEmbed/
 ├── README.md                                  # Tài liệu tổng quan (tái lập & cải tiến)
-├── BaoCao_ThucNghiem_LLMEmbed.md              # Báo cáo phân tích chi tiết thực nghiệm R52
 ├── LLMEmbed - Rethinking Lightweight ...pdf   # Bài báo gốc LLMEmbed (ACL 2024)
 ├── LLMEmbed-ACL2024/                          # Mã nguồn gốc 100% của nhóm tác giả (ACL 2024)
-└── kaggle_experiment/                         # Mã nguồn & kết quả thực nghiệm cải tiến (R52 FP16)
+└── kaggle_experiment/                         # Mã nguồn thực nghiệm cải tiến trên Kaggle
+    ├── README.md                              # Hướng dẫn chạy trên Kaggle & CLI
+    ├── requirements.txt                       # Thư viện phụ thuộc
     ├── llmembed_plusplus.ipynb                # Notebook tự chứa chạy trực tiếp trên Kaggle
+    ├── make_plusplus_notebook.py              # Script đóng gói notebook độc lập
     ├── llmembed/                              # Package Python (data, features, models, train, report, run)
-    ├── reports/
-    │   ├── README.md                          # Tổng hợp kết quả R52 FP16
-    │   ├── r52_full_fp16_controls_v2/         # Manifest & CSV của Baseline #15 (và đối chứng)
-    │   └── r52_full_fp16_la_v1/               # Manifest & CSV của AG-CMF + Logit Adjustment (τ=1)
     └── tests/test_experiments.py              # Unit tests
 ```
 
