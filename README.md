@@ -1,23 +1,15 @@
-# LLMEmbed: Tái lập Baseline Gốc & Cải tiến với Logit Adjustment
+# LLMEmbed: Tái lập Baseline Gốc, So sánh LLM2Vec & Chạy trên Dữ liệu Mới
 
-Repository này gồm đúng **2 phần trọng tâm** dựa trên bài báo **LLMEmbed: Rethinking Lightweight LLM’s Genuine Function in Text Classification** (Liu et al., ACL 2024):
+Repository này lưu trữ **mã nguồn gốc 100% của bài báo LLMEmbed (Liu et al., ACL 2024)** cùng các kịch bản thực nghiệm gọn nhẹ trên Kaggle:
 
 1. **Mã nguồn gốc 100% của tác giả ([`LLMEmbed-ACL2024/`](LLMEmbed-ACL2024/))**: giữ nguyên toàn bộ code gốc để chạy lại baseline theo đúng cài đặt của bài báo.
-2. **1 thực nghiệm cải tiến duy nhất ([`kaggle_experiment/`](kaggle_experiment/))**: tích hợp **AG-CMF + Logit Adjustment ($\tau = 1.0$, Menon et al., ICLR 2021)** trên tập phân loại đa lớp mất cân bằng **`R52`** (52 lớp, FP16, 100 epochs, 3 seeds `42/43/44`) và so sánh trực tiếp với **Baseline `#15`** trên cùng bộ embedding FP16.
+2. **Thử nghiệm 1 bài báo khác nguyên bản trên cùng tập `R52` ([`kaggle_experiment/llm2vec_r52.ipynb`](kaggle_experiment/llm2vec_r52.ipynb))**: chạy nguyên bản **LLM2Vec** (BehnamGhader et al., *COLM 2024*, `McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp-supervised`, công khai không cần `HF_TOKEN`) trên đúng split TextGCN của **`R52`** để so sánh trực tiếp với LLMEmbed.
+3. **Chạy lại 100% bài gốc trên dữ liệu mới ([`kaggle_experiment/llmembed_author_ohsumed.ipynb`](kaggle_experiment/llmembed_author_ohsumed.ipynb))**: chạy nguyên cấu hình gốc `exp0` (`#15 Cat+Co+Avg+Cat`, `Llama-2-7b-chat-hf`, `--protocol author`, FP16, 100 epochs) trên tập dữ liệu y khoa **`Ohsumed`** (`23` lớp — không có trong bài báo gốc ACL 2024).
+4. **Cải tiến trực tiếp trên `R52` ([`kaggle_experiment/llmembed_plusplus.ipynb`](kaggle_experiment/llmembed_plusplus.ipynb))**: tích hợp **AG-CMF + Logit Adjustment ($\tau = 1.0$, Menon et al., ICLR 2021)** trên cùng bộ embedding FP16 của **`R52`**.
 
 ---
 
-## Cải tiến Thực nghiệm
-
-Trên cùng bộ đặc trưng đóng băng **FP16** (`LLaMA-2-7B` + `BERT-large` + `RoBERTa-large`) của tập **`R52`**, thay đầu hợp nhất tĩnh `#15` và hàm mất mát `Cross-Entropy` chuẩn bằng:
-- **AG-CMF (`Adaptive Gated Cross-Model Fusion`)**: chiếu chiều + self-attention giữa 3 nguồn embedding + gating + tương tác Hadamard ([`models.py`](kaggle_experiment/llmembed/models.py)).
-- **Logit Adjustment (Menon et al., ICLR 2021, $\tau = 1.0$ mặc định)**: áp dụng nguyên bản công thức trong lúc huấn luyện ([`train.py`](kaggle_experiment/llmembed/train.py#L73-L77), [`train.py`](kaggle_experiment/llmembed/train.py#L183-L184)):
-
-$$\mathcal{L}_{\text{LA}}(y, f(x)) = \text{CrossEntropy}\!\left(f(x) + \tau \log \pi,\, y\right), \quad \pi_c = \frac{N_c}{N}$$
-
----
-
-## Kết quả So sánh trên `R52` (FP16, 100 epochs, 3 seeds `42/43/44`)
+## Kết quả Đã Chạy trên `R52` (FP16, 100 epochs, 3 seeds `42/43/44`)
 
 | Cấu hình | Tham số | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -33,13 +25,16 @@ $$\mathcal{L}_{\text{LA}}(y, f(x)) = \text{CrossEntropy}\!\left(f(x) + \tau \log
 
 ```text
 LLMEmbed/
-├── README.md                                  # Tài liệu tổng quan (tái lập & cải tiến)
+├── README.md                                  # Tài liệu tổng quan dự án
 ├── LLMEmbed - Rethinking Lightweight ...pdf   # Bài báo gốc LLMEmbed (ACL 2024)
 ├── LLMEmbed-ACL2024/                          # Mã nguồn gốc 100% của nhóm tác giả (ACL 2024)
-└── kaggle_experiment/                         # Mã nguồn thực nghiệm cải tiến trên Kaggle
+└── kaggle_experiment/                         # Mã nguồn & notebook chạy trên Kaggle
     ├── README.md                              # Hướng dẫn chạy trên Kaggle & CLI
     ├── requirements.txt                       # Thư viện phụ thuộc
-    ├── llmembed_plusplus.ipynb                # Notebook tự chứa chạy trực tiếp trên Kaggle
+    ├── llm2vec_r52.py                         # Script chạy nguyên bản LLM2Vec (COLM 2024) trên R52
+    ├── llm2vec_r52.ipynb                      # Notebook Kaggle chạy LLM2Vec trên R52 (không cần HF_TOKEN)
+    ├── llmembed_author_ohsumed.ipynb          # Notebook Kaggle chạy 100% LLMEmbed gốc trên Ohsumed
+    ├── llmembed_plusplus.ipynb                # Notebook Kaggle chạy AG-CMF + Logit Adjustment
     ├── make_plusplus_notebook.py              # Script đóng gói notebook độc lập
     ├── llmembed/                              # Package Python (data, features, models, train, report, run)
     └── tests/test_experiments.py              # Unit tests
@@ -47,23 +42,16 @@ LLMEmbed/
 
 ---
 
-## Hướng dẫn Chạy Nhanh
+## Hướng dẫn Chạy Nhanh trên Kaggle (`GPU T4 ×2`, `Internet: On`)
 
-### 1. Chạy lại Baseline theo đúng code gốc của tác giả (`LLMEmbed-ACL2024/`)
-Xem hướng dẫn gốc trong [`LLMEmbed-ACL2024/README.md`](LLMEmbed-ACL2024/README.md) (trích xuất embedding `llama2_embedding/`, `bert_embedding/`, `roberta_embedding/`, sau đó chạy `python main.py`).
-
-### 2. Chạy thực nghiệm cải tiến trên Kaggle (`kaggle_experiment/`)
-1. Tải [`kaggle_experiment/llmembed_plusplus.ipynb`](kaggle_experiment/llmembed_plusplus.ipynb) lên Kaggle (bật **GPU T4 ×2**, **Internet**, và thêm `HF_TOKEN` trong **Kaggle Secrets**).
-2. Hoặc chạy cục bộ qua CLI:
-```bash
-cd kaggle_experiment
-pip install -r requirements.txt
-python -m unittest discover -s tests -v
-```
+1. **Chạy nguyên bản LLM2Vec (COLM 2024) trên `R52`:** tải [`kaggle_experiment/llm2vec_r52.ipynb`](kaggle_experiment/llm2vec_r52.ipynb) lên Kaggle và nhấn **Run All** *(không cần `HF_TOKEN`)*.
+2. **Chạy lại 100% bài gốc LLMEmbed trên dữ liệu mới `Ohsumed`:** tải [`kaggle_experiment/llmembed_author_ohsumed.ipynb`](kaggle_experiment/llmembed_author_ohsumed.ipynb) lên Kaggle, thêm `HF_TOKEN` trong **Kaggle Secrets** và nhấn **Run All**.
+3. **Chạy lại Baseline theo đúng code gốc của tác giả (`LLMEmbed-ACL2024/`):** xem hướng dẫn tại [`LLMEmbed-ACL2024/README.md`](LLMEmbed-ACL2024/README.md).
 
 ---
 
 ## Tài liệu Tham khảo
 
 1. **Liu, C., et al. (2024).** *LLMEmbed: Rethinking Lightweight LLM's Genuine Function in Text Classification.* ACL 2024. [PDF](https://aclanthology.org/2024.acl-long.433.pdf)
-2. **Menon, A. K., et al. (2021).** *Long-Tail Learning via Logit Adjustment.* ICLR 2021. [arXiv:2007.07314](https://arxiv.org/abs/2007.07314)
+2. **BehnamGhader, P., et al. (2024).** *LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders.* COLM 2024. [arXiv:2404.05961](https://arxiv.org/abs/2404.05961)
+3. **Menon, A. K., et al. (2021).** *Long-Tail Learning via Logit Adjustment.* ICLR 2021. [arXiv:2007.07314](https://arxiv.org/abs/2007.07314)
