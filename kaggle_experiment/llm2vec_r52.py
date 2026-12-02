@@ -83,25 +83,55 @@ def compute_metrics(y_true, y_pred, train_labels, classes: int):
 
 
 def extract_llm2vec_embeddings(texts, batch_size: int = 16, max_length: int = 512):
-    from llm2vec import LLM2Vec
-
     dtype = torch.float16 if torch.cuda.is_available() else torch.float32
-    l2v = LLM2Vec.from_pretrained(
-        BASE_MODEL,
-        peft_model_name_or_path=PEFT_MODEL,
-        device_map='auto' if torch.cuda.is_available() else 'cpu',
-        torch_dtype=dtype,
-        pooling_mode='mean',
-        max_length=max_length,
-        merge_peft=True,
-    )
-    inputs = [[INSTRUCTION, t] for t in texts]
-    reps = l2v.encode(inputs, batch_size=batch_size, show_progress_bar=True)
-    if isinstance(reps, torch.Tensor):
-        reps = reps.detach().cpu().float().numpy()
-    else:
-        reps = np.asarray(reps, dtype=np.float32)
-    del l2v
+    try:
+        from llm2vec import LLM2Vec
+
+        l2v = LLM2Vec.from_pretrained(
+            BASE_MODEL,
+            peft_model_name_or_path=PEFT_MODEL,
+            device_map='auto' if torch.cuda.is_available() else 'cpu',
+            torch_dtype=dtype,
+            pooling_mode='mean',
+            max_length=max_length,
+            merge_peft=True,
+        )
+        inputs = [[INSTRUCTION, t] for t in texts]
+        reps = l2v.encode(inputs, batch_size=batch_size, show_progress_bar=True)
+        reps = reps.detach().cpu().float().numpy() if isinstance(reps, torch.Tensor) else np.asarray(reps, dtype=np.float32)
+        del l2v
+    except Exception as exc:
+        print(f'LLM2Vec wrapper fallback ({type(exc).__name__}: {exc}); using AutoModel(trust_remote_code=True) + PeftModel.')
+        from transformers import AutoConfig, AutoModel, AutoTokenizer
+        from peft import PeftModel
+
+        tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
+        if tokenizer.pad_token is None:
+            tokenizer.pad_token = tokenizer.eos_token
+        config = AutoConfig.from_pretrained(BASE_MODEL, trust_remote_code=True)
+        base = AutoModel.from_pretrained(
+            BASE_MODEL,
+            config=config,
+            trust_remote_code=True,
+            torch_dtype=dtype,
+            device_map='auto' if torch.cuda.is_available() else 'cpu',
+        )
+        model = PeftModel.from_pretrained(base, PEFT_MODEL).merge_and_unload()
+        model.eval()
+        device = next(model.parameters()).device
+        prefix = f'{INSTRUCTION}\n'
+        all_vecs = []
+        with torch.inference_mode():
+            for i in range(0, len(texts), batch_size):
+                batch_texts = [prefix + t for t in texts[i:i + batch_size]]
+                enc = tokenizer(batch_texts, padding=True, truncation=True, max_length=max_length, return_tensors='pt').to(device)
+                out = model(**enc).last_hidden_state
+                mask = enc['attention_mask'].unsqueeze(-1).float()
+                pooled = (out * mask).sum(dim=1) / mask.sum(dim=1).clamp_min(1.0)
+                pooled = nn.functional.normalize(pooled.float(), p=2, dim=-1)
+                all_vecs.append(pooled.cpu().numpy())
+        reps = np.concatenate(all_vecs, axis=0)
+        del model, base
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
     return reps
