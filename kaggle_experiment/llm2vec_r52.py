@@ -24,13 +24,18 @@ from sklearn.metrics import accuracy_score, f1_score
 TEXTGCN_COMMIT = '962223652e9bb164ac2d83cd09fc7b8845ce860b'
 BASE_MODEL = 'McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp'
 PEFT_MODEL = 'McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp-supervised'
-INSTRUCTION = 'Classify the Reuters news topic of the following document:'
+INSTRUCTIONS = {
+    'r52': 'Classify the Reuters news topic of the following document:',
+    'r8': 'Classify the Reuters news topic of the following document:',
+    'ohsumed': 'Classify the medical abstract topic of the following document:',
+}
 
 
-def load_r52(download_dir: Path):
+def load_textgcn_dataset(dataset: str, download_dir: Path):
     base = f'https://raw.githubusercontent.com/yao8839836/text_gcn/{TEXTGCN_COMMIT}/data/'
+    stem = 'ohsumed' if dataset == 'ohsumed' else dataset.upper()
     parts = []
-    for filename in ('R52.txt', 'corpus/R52.txt'):
+    for filename in (f'{stem}.txt', f'corpus/{stem}.txt'):
         target = download_dir / filename
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -103,7 +108,7 @@ def enable_bidirectional_attention(model):
         model._update_causal_mask = _bidirectional_mask
 
 
-def extract_llm2vec_embeddings(texts, batch_size: int = 16, max_length: int = 512):
+def extract_llm2vec_embeddings(texts, instruction: str, batch_size: int = 16, max_length: int = 512):
     from transformers import AutoTokenizer, MistralModel
     from peft import PeftModel
 
@@ -122,7 +127,7 @@ def extract_llm2vec_embeddings(texts, batch_size: int = 16, max_length: int = 51
     enable_bidirectional_attention(model)
     model.eval()
     device = next(model.parameters()).device
-    prefix = f'{INSTRUCTION}\n'
+    prefix = f'{instruction}\n'
     all_vecs = []
     with torch.inference_mode():
         for i in range(0, len(texts), batch_size):
@@ -209,7 +214,8 @@ def train_mlp_seed(x_train, y_train, x_val, y_val, x_test, y_test, classes, epoc
 
 
 def main():
-    p = argparse.ArgumentParser(description='Official LLM2Vec (COLM 2024) benchmark on R52.')
+    p = argparse.ArgumentParser(description='Official LLM2Vec (COLM 2024) benchmark on TextGCN datasets.')
+    p.add_argument('--dataset', choices=['r52', 'r8', 'ohsumed'], default='r52')
     p.add_argument('--output', type=Path, default=Path('runs/llm2vec_r52'))
     p.add_argument('--batch-size', type=int, default=16)
     p.add_argument('--max-length', type=int, default=512)
@@ -218,19 +224,21 @@ def main():
     args = p.parse_args()
 
     args.output.mkdir(parents=True, exist_ok=True)
-    train_texts, train_labels, test_texts, test_labels, label_names = load_r52(args.output / 'data')
+    train_texts, train_labels, test_texts, test_labels, label_names = load_textgcn_dataset(args.dataset, args.output / 'data')
     classes = len(label_names)
-    print(f'Loaded R52: train={len(train_texts)}, test={len(test_texts)}, classes={classes}')
+    print(f'Loaded {args.dataset.upper()}: train={len(train_texts)}, test={len(test_texts)}, classes={classes}')
 
-    cache_train = args.output / 'llm2vec_r52_train.npy'
-    cache_test = args.output / 'llm2vec_r52_test.npy'
+    cache_train = args.output / f'llm2vec_{args.dataset}_train.npy'
+    cache_test = args.output / f'llm2vec_{args.dataset}_test.npy'
     t0 = time.perf_counter()
     if cache_train.exists() and cache_test.exists():
         x_train_full = np.load(cache_train)
         x_test = np.load(cache_test)
         extract_sec = 0.0
     else:
-        all_reps = extract_llm2vec_embeddings(train_texts + test_texts, args.batch_size, args.max_length)
+        all_reps = extract_llm2vec_embeddings(
+            train_texts + test_texts, INSTRUCTIONS[args.dataset], args.batch_size, args.max_length,
+        )
         x_train_full = all_reps[:len(train_texts)]
         x_test = all_reps[len(train_texts):]
         np.save(cache_train, x_train_full)
@@ -263,7 +271,7 @@ def main():
         'paper': 'LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders (BehnamGhader et al., COLM 2024)',
         'base_model': BASE_MODEL,
         'peft_model': PEFT_MODEL,
-        'dataset': 'r52',
+        'dataset': args.dataset,
         'classes': classes,
         'extraction_seconds': extract_sec,
         'logistic_regression': lr_metrics,
@@ -277,7 +285,7 @@ def main():
             for k in ('accuracy', 'macro_f1', 'micro_f1', 'rare_macro_f1', 'medium_macro_f1', 'frequent_macro_f1')
         },
     }
-    out_json = args.output / 'llm2vec_r52_results.json'
+    out_json = args.output / f'llm2vec_{args.dataset}_results.json'
     out_json.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding='utf-8')
     print(f'Saved results to {out_json}')
 
