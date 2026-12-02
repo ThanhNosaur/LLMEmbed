@@ -34,8 +34,9 @@ LLMEmbed/
 └── kaggle_experiment/                         # Mã nguồn & notebook chạy trên Kaggle
     ├── README.md                              # Hướng dẫn chạy trên Kaggle & CLI
     ├── requirements.txt                       # Thư viện phụ thuộc
-    ├── llm2vec_r52.py                         # Script chạy nguyên bản LLM2Vec (COLM 2024) trên R52
+    ├── llm2vec_r52.py                         # Script chạy nguyên bản LLM2Vec (COLM 2024) trên R52 / Ohsumed
     ├── llm2vec_r52.ipynb                      # Notebook Kaggle chạy LLM2Vec trên R52 (không cần HF_TOKEN)
+    ├── llm2vec_ohsumed.ipynb                  # Notebook Kaggle chạy LLM2Vec trên dữ liệu mới Ohsumed
     ├── llmembed_author_ohsumed.ipynb          # Notebook Kaggle chạy 100% LLMEmbed gốc trên Ohsumed
     ├── llmembed_plusplus.ipynb                # Notebook Kaggle chạy AG-CMF + Logit Adjustment
     ├── make_plusplus_notebook.py              # Script đóng gói notebook độc lập
