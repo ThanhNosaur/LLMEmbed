@@ -9,15 +9,18 @@ Repository này lưu trữ **mã nguồn gốc 100% của bài báo LLMEmbed (Li
 
 ---
 
-## Kết quả Đã Chạy trên `R52` (FP16, 100 epochs, 3 seeds `42/43/44`)
+## Kết quả So sánh trên `R52` (FP16, 100 epochs, 3 seeds `42/43/44`)
 
-| Cấu hình | Tham số | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Baseline gốc `#15`** (`LLMEmbed`, cùng cache FP16) | 25.89M | 93.22% ± 0.04% | 49.85% | 0.00% | 68.54% | 90.34% |
-| **Cải tiến: `AG-CMF + Logit Adjustment (τ=1)`** | 29.02M | **96.04% ± 0.13%** | **80.24%** | **61.09%** | **89.17%** | **92.60%** |
-| **Chênh lệch ($\Delta$)** | — | **+2.82 pp** | **+30.39 pp** | **+61.09 pp** | **+20.63 pp** | **+2.26 pp** |
+| Cấu hình | Bài báo nguồn | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| **LLM2Vec + LogisticRegression** | BehnamGhader et al., COLM 2024 *(chuẩn MTEB)* | 90.62% | 38.43% | 0.00% | 40.02% | 86.01% |
+| **Baseline gốc `#15`** (`LLMEmbed`) | Liu et al., ACL 2024 *(cùng split FP16)* | 93.22% ± 0.04% | 49.85% | 0.00% | 68.54% | 90.34% |
+| **LLM2Vec + MLP (3 seeds)** | BehnamGhader et al., COLM 2024 *(`Mistral-7B`)* | 95.73% ± 0.06% | 76.64% | 48.25% | **90.99%** | **92.94%** |
+| **Cải tiến: `AG-CMF + Logit Adjustment (τ=1)`** | LLMEmbed++ + Menon et al., ICLR 2021 | **96.04% ± 0.13%** | **80.24%** | **61.09%** | 89.17% | 92.60% |
 
-- **Đối chiếu bài báo gốc (LLMEmbed, ACL 2024, Table 2, `#15` trên A100 FP16):** `95.68%` Accuracy trên `R52` → bản cải tiến đạt **`96.04%`** (`+0.36 pp`, lưu ý khác phần cứng/giao thức).
+- **Đối chiếu bài báo gốc (LLMEmbed, ACL 2024, Table 2, `#15` trên A100 FP16):** `95.68%` Accuracy trên `R52`.
+  - **LLM2Vec + MLP (COLM 2024)** đạt **`95.73%`** (`+2.51 pp` so với tái lập `#15`, `+0.05 pp` so với Table 2 bài gốc) chỉ với 1 backbone `Mistral-7B` hai chiều.
+  - **`AG-CMF + Logit Adjustment (τ=1)`** đạt cao nhất toàn bảng với **`96.04%` Accuracy** (`+2.82 pp` so với `#15`, `+0.31 pp` so với `LLM2Vec + MLP`), **`80.24%` Macro-F1** (`+3.60 pp` so với `LLM2Vec + MLP`) và **`61.09%` Rare F1** (`+12.84 pp` so với `LLM2Vec + MLP`).
 
 ---
 
