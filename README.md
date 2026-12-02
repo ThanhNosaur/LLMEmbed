@@ -24,6 +24,138 @@ Repository này lưu trữ **mã nguồn gốc 100% của bài báo LLMEmbed (Li
 
 ---
 
+## Sơ đồ Pipeline
+
+### 1. Bài báo gốc — LLMEmbed (Liu et al., ACL 2024, `#15`)
+
+```mermaid
+flowchart TD
+    IN["Văn bản đầu vào (Raw Text, đơn đoạn)"]
+
+    subgraph FROZEN["Trích xuất đặc trưng đóng băng (Frozen Backbones)"]
+        L["LLaMA-2-7B: 5 tầng cuối liên tiếp (32, 31, 30, 29, 28) + Mean Pool -> 5 x 4096"]
+        B["BERT-large: pooler_output -> 1024"]
+        R["RoBERTa-large: token đầu -> 1024"]
+    end
+
+    IN --> L
+    IN --> B
+    IN --> R
+
+    subgraph FUSION["Hợp nhất tĩnh #15: Cat + Co + Avg + Cat (25.89M params)"]
+        C["Nén 5 tầng LLaMA: 5 x Linear(4096->1024) + ReLU + Dropout(0.5)"]
+        S["Xếp chồng 7 vector: X (7 x 1024)"]
+        CO["Tương quan tĩnh: P = 2*sigmoid(sigma * X*X^T) - 1 -> 49 chiều"]
+        AVG["Trung bình 5 tầng LLaMA gốc: a = Mean(L) -> 4096 chiều"]
+        CAT["Ghép nối tĩnh: Concat(P, a) -> 4145 chiều"]
+    end
+
+    L --> C
+    L --> AVG
+    C --> S
+    B --> S
+    R --> S
+    S --> CO
+    CO --> CAT
+    AVG --> CAT
+
+    subgraph HEAD["Phân loại & Huấn luyện tiêu chuẩn"]
+        MLP["MLP: 4145 -> 1024 -> 256 -> C (52 lớp)"]
+        LOSS["Cross-Entropy Loss chuẩn"]
+        OUT["Dự đoán lớp y_hat"]
+    end
+
+    CAT --> MLP --> LOSS
+    MLP --> OUT
+```
+
+### 2. Bài báo đối chiếu — LLM2Vec (BehnamGhader et al., COLM 2024)
+
+```mermaid
+flowchart TD
+    IN3["Văn bản đầu vào + Task Instruction"]
+
+    subgraph CONVERT["Biến đổi Decoder LLM thành Text Encoder (chính chủ McGill-NLP)"]
+        BI["1. Bật Bidirectional Attention (is_causal = False) trên Mistral-7B-Instruct-v2"]
+        MNTP["2. Base MNTP: McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp"]
+        SUP["3. Merge LoRA Supervised Contrastive: ...-mntp-supervised"]
+    end
+
+    IN3 --> BI --> MNTP --> SUP
+
+    subgraph POOL3["Trích xuất Vector Biểu diễn (Frozen FP16)"]
+        HID["Last Hidden State (max_length = 512) -> seq_len x 4096"]
+        MEAN["Masked Mean Pooling theo token -> 4096 chiều"]
+        NORM["L2 Normalization -> Vector câu e (4096 chiều)"]
+    end
+
+    SUP --> HID --> MEAN --> NORM
+
+    subgraph CLF3["Phân loại trên R52 (52 lớp)"]
+        LR["Nhánh A (Chuẩn MTEB): LogisticRegression -> 90.62% Acc / 38.43% Macro-F1"]
+        MLP3["Nhánh B (Controlled 3 seeds): MLP 4096 -> 1024 -> 256 -> 52 -> 95.73% Acc / 76.64% Macro-F1"]
+    end
+
+    NORM --> LR
+    NORM --> MLP3
+```
+
+### 3. Bản cải tiến — LLMEmbed++ (`AG-CMF + Logit Adjustment τ=1`)
+
+```mermaid
+flowchart TD
+    IN["Văn bản đầu vào + Task Prompt + Chia đoạn trượt (256 tokens, overlap 32)"]
+
+    subgraph FROZEN2["Trích xuất đặc trưng đóng băng FP16 (Frozen Backbones)"]
+        L2["LLaMA-2-7B: 5 tầng cách quãng (32, 28, 24, 20, 16) + Anchor/Cosine Pool -> chunks x 5 x 4096"]
+        B2["BERT-large (theo từng đoạn) -> chunks x 1024"]
+        R2["RoBERTa-large (theo từng đoạn) -> chunks x 1024"]
+    end
+
+    IN --> L2
+    IN --> B2
+    IN --> R2
+
+    subgraph CHUNK["Gộp đoạn học được (Learned ChunkPool)"]
+        PL["ChunkPool LLaMA (vị trí tương đối + attention) -> 5 x 4096"]
+        PB["ChunkPool BERT -> 1024"]
+        PR["ChunkPool RoBERTa -> 1024"]
+    end
+
+    L2 --> PL
+    B2 --> PB
+    R2 --> PR
+
+    subgraph AGCMF["Hợp nhất thích nghi AG-CMF (29.02M params)"]
+        PROJ["7 phép chiếu riêng: Linear -> GELU -> LayerNorm -> X (7 x 1024)"]
+        MHA["Multi-Head Self-Attention (8 heads) + Residual + LayerNorm"]
+        GATE["Adaptive Softmax Gate -> pooled (1024 chiều)"]
+        HAD["Tương tác Hadamard: tanh(2*sigma * Mean_LLM * Mean_Enc) -> 1024 chiều"]
+        CAT2["Ghép nối: Concat(pooled, interaction) -> 2048 chiều"]
+    end
+
+    PL --> PROJ
+    PB --> PROJ
+    PR --> PROJ
+    PROJ --> MHA
+    MHA --> GATE
+    MHA --> HAD
+    GATE --> CAT2
+    HAD --> CAT2
+
+    subgraph LAHEAD["Phân loại & Logit Adjustment (Menon et al., ICLR 2021)"]
+        MLP2["MLP: 2048 -> 512 -> C (52 lớp) -> logits"]
+        LALOSS["Train: CrossEntropy(logits + tau*log(pi), y) với tau = 1.0"]
+        OUT2["Inference: argmax(logits) -> y_hat"]
+    end
+
+    CAT2 --> MLP2
+    MLP2 --> LALOSS
+    MLP2 --> OUT2
+```
+
+---
+
 ## Cấu trúc Thư mục
 
 ```text
