@@ -22,16 +22,17 @@ Repository này lưu trữ **mã nguồn gốc 100% của bài báo LLMEmbed (Li
   - **LLM2Vec + MLP (COLM 2024)** đạt **`95.73%`** (`+2.51 pp` so với tái lập `#15`, `+0.05 pp` so với Table 2 bài gốc) chỉ với 1 backbone `Mistral-7B` hai chiều.
   - **`AG-CMF + Logit Adjustment (τ=1)`** đạt cao nhất toàn bảng với **`96.04%` Accuracy** (`+2.82 pp` so với `#15`, `+0.31 pp` so với `LLM2Vec + MLP`), **`80.24%` Macro-F1** (`+3.60 pp` so với `LLM2Vec + MLP`) và **`61.09%` Rare F1** (`+12.84 pp` so với `LLM2Vec + MLP`).
 
-### Mở rộng trên Dữ liệu Mới: `Ohsumed` (23 lớp y khoa — không có trong bài báo gốc, FP16, 100 epochs, 3 seeds `42/43/44`)
+### Mở rộng trên Dữ liệu Mới: `Ohsumed` (23 lớp y khoa — không có trong bài báo gốc, FP16, 100 epochs)
 
 | Cấu hình | Bài báo nguồn | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| **LLMEmbed 100% gốc (`exp0`, `author`, seed 42)** | Liu et al., ACL 2024 *(đúng công thức gốc)* | 43.26% | 12.65% | 0.00% | 0.00% | 18.18% |
 | **LLM2Vec + LogisticRegression** | BehnamGhader et al., COLM 2024 *(chuẩn MTEB)* | 68.02% | 48.56% | 0.00% | 19.89% | 62.35% |
-| **Baseline gốc `#15`** (`LLMEmbed`) | Liu et al., ACL 2024 *(cùng split FP16)* | 69.83% ± 0.56% | 58.08% | 0.00% | 48.37% | 66.48% |
-| **Cải tiến: `AG-CMF + CE`** (`LLMEmbed++`) | LLMEmbed++ *(cùng split FP16)* | 72.58% ± 0.59% | **65.70%** | **9.89%** | **62.69%** | 70.83% |
+| **Baseline `#15` (`controlled`, 3 seeds)** | Liu et al., ACL 2024 *(bỏ double-softmax)* | 69.83% ± 0.56% | 58.08% | 0.00% | 48.37% | 66.48% |
+| **Cải tiến: `AG-CMF + CE`** (`LLMEmbed++`, 3 seeds) | LLMEmbed++ *(cùng split FP16)* | 72.58% ± 0.59% | **65.70%** | **9.89%** | **62.69%** | 70.83% |
 | **LLM2Vec + MLP (3 seeds)** | BehnamGhader et al., COLM 2024 *(`Mistral-7B`)* | **73.07% ± 0.14%** | 65.18% | 0.00% | 61.89% | **71.06%** |
 
-- Trên tập y khoa mới **`Ohsumed`**, **LLM2Vec + MLP (COLM 2024)** đạt **`73.07%` Accuracy** (`+3.24 pp` Accuracy và `+7.10 pp` Macro-F1 so với `LLMEmbed #15`), trong khi **`AG-CMF`** giữ lợi thế nhẹ về `Macro-F1` (`65.70%`) và khả năng bắt lớp hiếm (`9.89%` vs `0.00%`).
+- Trên tập y khoa mới **`Ohsumed`**, chạy 100% đúng mã gốc (`--protocol author`) chỉ đạt **`43.26%` Acc / `12.65%` Macro-F1** do `DownstreamModel.py` gốc đặt `Softmax` ngay trước `CrossEntropyLoss` (gây triệt tiêu gradient trên bài toán 23 lớp lệch phân bố) kết hợp mean pooling gồm padding `1024` token. Khi sửa giao thức `controlled`, `#15` tăng lên **`69.83%`**, **`AG-CMF`** đạt **`72.58%` Acc / `65.70%` Macro-F1** (bắt được lớp hiếm `9.89%`), và **LLM2Vec + MLP (COLM 2024)** đạt cao nhất về Accuracy với **`73.07%`**.
 
 ---
 
