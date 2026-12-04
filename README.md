@@ -10,7 +10,7 @@ Repository nghiên cứu, tái lập bài báo **LLMEmbed: Rethinking Lightweigh
 LLMEmbed/
 ├── README.md                                  # Tổng quan, sơ đồ 2 pipeline & bảng so sánh kết quả
 ├── LLMEmbed - Rethinking Lightweight ...pdf   # Bài báo gốc LLMEmbed (ACL 2024)
-├── LLMEmbed-ACL2024/                          # Phần 1: Mã nguồn gốc 100% của bài báo LLMEmbed (ACL 2024)
+├── LLMEmbed-ACL2024/                          # Mã nguồn gốc 100% của bài báo LLMEmbed (ACL 2024)
 │   ├── llama2_embedding/                      # Trích xuất 5 tầng cuối LLaMA-2-7B
 │   ├── bert_embedding/                        # Trích xuất đặc trưng BERT-large
 │   ├── roberta_embedding/                     # Trích xuất đặc trưng RoBERTa-large
@@ -19,7 +19,11 @@ LLMEmbed/
 │   ├── main.py                                # Điểm vào huấn luyện/đánh giá gốc
 │   ├── model_op.py                            # Huấn luyện phân loại nhị phân
 │   └── model_op_multi.py                      # Huấn luyện phân loại đa lớp
-└── llm2vec_extension/                         # Phần 2: Thực nghiệm mở rộng với LLM2Vec (COLM 2024)
+├── reproduction/                              # Code tái hiện (chạy lại) bài báo gốc trên Kaggle
+│   ├── README.md                              # Hướng dẫn chạy tái hiện trên R52 & Ohsumed
+│   ├── llmembed_reproduce_r52.ipynb           # Notebook tái hiện LLMEmbed gốc trên R52 (FP16)
+│   └── llmembed_reproduce_ohsumed.ipynb       # Notebook tái hiện 100% protocol author trên Ohsumed
+└── llm2vec_extension/                         # Code thực nghiệm mở rộng với LLM2Vec (COLM 2024)
     ├── README.md                              # Hướng dẫn chi tiết chạy thực nghiệm LLM2Vec
     ├── requirements.txt                       # Thư viện phụ thuộc
     ├── run_llm2vec.py                         # Script chính chạy LLM2Vec (R52 / Ohsumed)
@@ -134,8 +138,9 @@ flowchart TD
 
 ## Hướng dẫn Chạy Nhanh
 
-1. **Chạy lại bài báo gốc (`LLMEmbed-ACL2024/`):** xem hướng dẫn chi tiết tại [`LLMEmbed-ACL2024/README.md`](LLMEmbed-ACL2024/README.md).
-2. **Chạy phần mở rộng `LLM2Vec` (`llm2vec_extension/`):** tải [`llm2vec_extension/llm2vec_r52.ipynb`](llm2vec_extension/llm2vec_r52.ipynb) hoặc [`llm2vec_extension/llm2vec_ohsumed.ipynb`](llm2vec_extension/llm2vec_ohsumed.ipynb) lên Kaggle (**GPU T4 ×2**, **Internet: On**, không cần `HF_TOKEN`) và bấm **Run All**, hoặc xem hướng dẫn CLI tại [`llm2vec_extension/README.md`](llm2vec_extension/README.md).
+1. **Mã nguồn gốc của tác giả (`LLMEmbed-ACL2024/`):** xem hướng dẫn gốc tại [`LLMEmbed-ACL2024/README.md`](LLMEmbed-ACL2024/README.md).
+2. **Chạy tái hiện bài báo gốc trên Kaggle (`reproduction/`):** tải [`reproduction/llmembed_reproduce_r52.ipynb`](reproduction/llmembed_reproduce_r52.ipynb) hoặc [`reproduction/llmembed_reproduce_ohsumed.ipynb`](reproduction/llmembed_reproduce_ohsumed.ipynb) lên Kaggle (**GPU T4 ×2**, **Internet: On**, bật Secret `HF_TOKEN`) và bấm **Save & Run All** (chi tiết xem [`reproduction/README.md`](reproduction/README.md)).
+3. **Chạy phần mở rộng `LLM2Vec` (`llm2vec_extension/`):** tải [`llm2vec_extension/llm2vec_r52.ipynb`](llm2vec_extension/llm2vec_r52.ipynb) hoặc [`llm2vec_extension/llm2vec_ohsumed.ipynb`](llm2vec_extension/llm2vec_ohsumed.ipynb) lên Kaggle (**GPU T4 ×2**, **Internet: On**, không cần `HF_TOKEN`) và bấm **Run All** (chi tiết CLI xem [`llm2vec_extension/README.md`](llm2vec_extension/README.md)).
 
 ---
 
