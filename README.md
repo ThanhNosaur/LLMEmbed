@@ -1,6 +1,6 @@
 # LLMEmbed (ACL 2024) & Mở rộng So sánh với LLM2Vec (COLM 2024)
 
-Repository nghiên cứu, tái lập bài báo **LLMEmbed: Rethinking Lightweight LLM’s Genuine Function in Text Classification** (Liu et al., ACL 2024) và mở rộng đối chiếu trực tiếp với phương pháp **LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders** (BehnamGhader et al., COLM 2024) trên hai bộ dữ liệu phân loại văn bản đa lớp: **`R52`** (52 lớp tài chính — thuộc benchmark bài gốc) và **`Ohsumed`** (23 lớp y khoa — tập dữ liệu mới ngoài bài gốc).
+Repository nghiên cứu, tái lập bài báo **LLMEmbed: Rethinking Lightweight LLM’s Genuine Function in Text Classification** (Liu et al., ACL 2024) và mở rộng đối chiếu trực tiếp với phương pháp **LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders** (BehnamGhader et al., COLM 2024) trên tập dữ liệu **`R52`** (52 lớp tài chính — thuộc benchmark của bài báo gốc).
 
 ---
 
@@ -20,22 +20,20 @@ LLMEmbed/
 │   ├── model_op.py                            # Huấn luyện phân loại nhị phân
 │   └── model_op_multi.py                      # Huấn luyện phân loại đa lớp
 ├── reproduction/                              # Code tái hiện (chạy lại) bài báo gốc trên Kaggle
-│   ├── README.md                              # Hướng dẫn chạy tái hiện trên R52 & Ohsumed
-│   ├── llmembed_reproduce_r52.ipynb           # Notebook tái hiện LLMEmbed gốc trên R52 (FP16)
-│   └── llmembed_reproduce_ohsumed.ipynb       # Notebook tái hiện 100% protocol author trên Ohsumed
+│   ├── README.md                              # Hướng dẫn chạy tái hiện trên R52
+│   └── llmembed_reproduce_r52.ipynb           # Notebook tái hiện LLMEmbed gốc trên R52 (FP16)
 └── llm2vec_extension/                         # Code thực nghiệm mở rộng với LLM2Vec (COLM 2024)
     ├── README.md                              # Hướng dẫn chi tiết chạy thực nghiệm LLM2Vec
     ├── requirements.txt                       # Thư viện phụ thuộc
-    ├── run_llm2vec.py                         # Script chính chạy LLM2Vec (R52 / Ohsumed)
-    ├── llm2vec_r52.ipynb                      # Notebook Kaggle chạy LLM2Vec trên R52
-    └── llm2vec_ohsumed.ipynb                  # Notebook Kaggle chạy LLM2Vec trên tập mới Ohsumed
+    ├── run_llm2vec.py                         # Script chính chạy LLM2Vec trên R52
+    └── llm2vec_r52.ipynb                      # Notebook Kaggle chạy LLM2Vec trên R52
 ```
 
 ---
 
-## Kết quả Thực nghiệm (FP16, 100 epochs, 3 seeds `42/43/44`)
+## Kết quả Thực nghiệm trên `R52` (FP16, 100 epochs, 3 seeds `42/43/44`)
 
-### 1. Tập dữ liệu gốc: `R52` (52 lớp tài chính, TextGCN split: `6.532` train / `2.568` test)
+Tập **`R52`** (52 lớp tài chính, TextGCN split: `6.532` train / `2.568` test):
 
 | Phương pháp | Bài báo nguồn | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -45,18 +43,6 @@ LLMEmbed/
 
 - **Đối chiếu Table 2 bài gốc (LLMEmbed ACL 2024, `#15` trên A100 FP16):** `95.68%` Accuracy trên `R52`.
 - **LLM2Vec + MLP (COLM 2024)** vượt **`+2.51 pp` Accuracy**, **`+26.79 pp` Macro-F1** và **`+48.25 pp` Rare F1** so với tái lập `LLMEmbed #15` cùng giao thức (`+0.05 pp` so với mốc Table 2 bài gốc), chỉ sử dụng **1 backbone `Mistral-7B` hai chiều** thay vì kết hợp 3 mô hình (`LLaMA-2` + `BERT` + `RoBERTa`).
-
-### 2. Tập dữ liệu mới: `Ohsumed` (23 lớp y khoa, TextGCN split: `3.357` train / `4.043` test)
-
-| Phương pháp | Bài báo nguồn | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| **LLMEmbed 100% gốc (`author`, seed 42)** | Liu et al., ACL 2024 *(nguyên bản code gốc)* | 43.26% | 12.65% | 0.00% | 0.00% | 18.18% |
-| **LLM2Vec + LogisticRegression** | BehnamGhader et al., COLM 2024 *(chuẩn MTEB)* | 68.02% | 48.56% | 0.00% | 19.89% | 62.35% |
-| **LLMEmbed `#15`** *(`controlled`, 3 seeds)* | Liu et al., ACL 2024 *(bỏ double-softmax)* | 69.83% ± 0.56% | 58.08% | 0.00% | 48.37% | 66.48% |
-| **LLM2Vec + MLP** *(3 seeds)* | BehnamGhader et al., COLM 2024 *(`Mistral-7B`)* | **73.07% ± 0.14%** | **65.18%** | 0.00% | **61.89%** | **71.06%** |
-
-- Trên tập y khoa mới **`Ohsumed`**, chạy nguyên bản code gốc `LLMEmbed` (`--protocol author`) chỉ đạt **`43.26%`** do `DownstreamModel.py` đặt `Softmax` ngay trước `CrossEntropyLoss` (gây triệt tiêu gradient trên bài toán 23 lớp lệch phân bố) cùng mean pooling gồm padding `1024` token.
-- Sau khi sửa lỗi double-softmax (`controlled`), `LLMEmbed #15` đạt `69.83%`, và **LLM2Vec + MLP (COLM 2024)** tiếp tục dẫn đầu với **`73.07%` Accuracy** (`+3.24 pp` Accuracy và `+7.10 pp` Macro-F1 so với `LLMEmbed #15`).
 
 ---
 
@@ -96,7 +82,7 @@ flowchart TD
     AVG --> CAT
 
     subgraph HEAD["Phân loại"]
-        MLP["MLP: 4145 -> 1024 -> 256 -> C"]
+        MLP["MLP: 4145 -> 1024 -> 256 -> 52"]
         LOSS["Cross-Entropy Loss -> y_hat"]
     end
 
@@ -125,9 +111,9 @@ flowchart TD
 
     SUP --> HID --> MEAN --> NORM
 
-    subgraph CLF3["Phân loại trên R52 (52 lớp) & Ohsumed (23 lớp)"]
-        LR["Nhánh A (Chuẩn MTEB): LogisticRegression"]
-        MLP3["Nhánh B (Controlled 3 seeds): MLP 4096 -> 1024 -> 256 -> C"]
+    subgraph CLF3["Phân loại trên R52 (52 lớp)"]
+        LR["Nhánh A (Chuẩn MTEB): LogisticRegression -> 90.62% Acc"]
+        MLP3["Nhánh B (Controlled 3 seeds): MLP 4096 -> 1024 -> 256 -> 52 -> 95.73% Acc"]
     end
 
     NORM --> LR
@@ -139,8 +125,8 @@ flowchart TD
 ## Hướng dẫn Chạy Nhanh
 
 1. **Mã nguồn gốc của tác giả (`LLMEmbed-ACL2024/`):** xem hướng dẫn gốc tại [`LLMEmbed-ACL2024/README.md`](LLMEmbed-ACL2024/README.md).
-2. **Chạy tái hiện bài báo gốc trên Kaggle (`reproduction/`):** tải [`reproduction/llmembed_reproduce_r52.ipynb`](reproduction/llmembed_reproduce_r52.ipynb) hoặc [`reproduction/llmembed_reproduce_ohsumed.ipynb`](reproduction/llmembed_reproduce_ohsumed.ipynb) lên Kaggle (**GPU T4 ×2**, **Internet: On**, bật Secret `HF_TOKEN`) và bấm **Save & Run All** (chi tiết xem [`reproduction/README.md`](reproduction/README.md)).
-3. **Chạy phần mở rộng `LLM2Vec` (`llm2vec_extension/`):** tải [`llm2vec_extension/llm2vec_r52.ipynb`](llm2vec_extension/llm2vec_r52.ipynb) hoặc [`llm2vec_extension/llm2vec_ohsumed.ipynb`](llm2vec_extension/llm2vec_ohsumed.ipynb) lên Kaggle (**GPU T4 ×2**, **Internet: On**, không cần `HF_TOKEN`) và bấm **Run All** (chi tiết CLI xem [`llm2vec_extension/README.md`](llm2vec_extension/README.md)).
+2. **Chạy tái hiện bài báo gốc trên Kaggle (`reproduction/`):** tải [`reproduction/llmembed_reproduce_r52.ipynb`](reproduction/llmembed_reproduce_r52.ipynb) lên Kaggle (**GPU T4 ×2**, **Internet: On**, bật Secret `HF_TOKEN`) và bấm **Save & Run All**.
+3. **Chạy phần mở rộng `LLM2Vec` (`llm2vec_extension/`):** tải [`llm2vec_extension/llm2vec_r52.ipynb`](llm2vec_extension/llm2vec_r52.ipynb) lên Kaggle (**GPU T4 ×2**, **Internet: On**, không cần `HF_TOKEN`) và bấm **Run All** (chi tiết CLI xem [`llm2vec_extension/README.md`](llm2vec_extension/README.md)).
 
 ---
 
