@@ -147,13 +147,13 @@ Các bộ dữ liệu được tải tự động qua HuggingFace `datasets` (`g
 ![Phân tích chi tiết R52](results/figures/chart_llm2vec_r52.png)
 
 ### 5.3. Phân tích Nguyên nhân (WHY)
-1. **Tái hiện bám sát bài báo gốc trên đủ 5/5 tập (FP16, 100 epochs):** Trung bình 5 tập đạt **95.04%** (chỉ lệch **−1.16 pp** so với A100 của tác giả); riêng `MR` đạt **95.95% ± 0.22%** (vượt mốc 95.49% của bài báo gốc `+0.46 pp`).
+1. **Tái hiện bám sát bài báo gốc trên đủ 5/5 tập (FP16, 100 epochs, 3 seeds):** Trung bình 5 tập đạt **95.04%** (lệch **−1.16 pp** so với A100 của tác giả). Chênh lệch nhẹ này xuất phát từ: (i) giao thức `controlled` tách riêng **10% stratified validation** (`seed=42`) để chọn `best_epoch` chống rò rỉ dữ liệu tập test (*test leakage*), (ii) sửa 2 lỗi cài đặt của mã nguồn gốc (*Double-Softmax* và *Unmasked Mean Pooling*, giúp riêng `MR` đạt **95.95% ± 0.22%**, vượt Table 2 `+0.46 pp`), và (iii) khác biệt phần cứng (`Kaggle Tesla T4` vs `A100-40G`). Đối với tập `MR` (50,000 review dài), bước trích xuất 3 backbone đóng băng được chia song song 2 shard độc lập (`25,000` mẫu/shard) rồi ghép nguyên vẹn trước khi huấn luyện `#15` (tương đương toán học 100%).
 2. **Vì sao `LLM2Vec + MLP` vượt trội chỉ với 1 backbone thay vì 3?**
-   - **Bidirectional Attention (`is_causal=False`) + MNTP + Supervised Contrastive Learning** giúp một mình `Mistral-7B` gom cụm ngữ nghĩa sắc nét theo cả hai chiều trái–phải mà không cần ghép thêm `BERT` + `RoBERTa` và ~25.89M tham số Fusion.
-   - Trên dữ liệu mất cân bằng nặng như **`R52`** (18/52 lớp có ≤ 10 mẫu), `LLM2Vec + MLP` vượt `LLMEmbed #15` **+2.51 pp Accuracy**, **+26.79 pp Macro-F1**, và kéo **Rare F1** từ **0.00% → 48.25%**.
+   - **Bidirectional Attention (`is_causal=False`) + MNTP + Supervised Contrastive Learning** giúp một mình `Mistral-7B` hình thành *embedding space* hai chiều sắc nét mà không cần ghép nối ngoại lai (*external fusion*) thêm `BERT`/`RoBERTa` và ~25.89M tham số Fusion.
+   - Trên dữ liệu *long-tail* như **`R52`** (18/52 lớp có ≤ 10 mẫu), đầu **MLP phi tuyến** (*non-linear decision boundary*) khai thác trọn vẹn không gian ngữ nghĩa của `LLM2Vec`, vượt `LLMEmbed #15` **+2.51 pp Accuracy**, **+26.79 pp Macro-F1**, và kéo **Rare F1** từ **0.00% → 48.25%**.
 3. **2 lỗi cài đặt phát hiện trong mã nguồn gốc (`LLMEmbed-ACL2024/`):**
-   - **Double-Softmax:** `DownstreamModel.py` đặt `nn.Softmax(dim=1)` trước `nn.CrossEntropyLoss()` trong `main.py`, làm bão hòa gradient.
-   - **Unmasked Mean Pooling:** `llama2_embedding/rep_extract.py` lấy trung bình cả token `<pad>` khi pad cứng `max_length = 1024`, làm loãng đặc trưng ngữ nghĩa.
+   - **Double-Softmax:** [`DownstreamModel.py`](LLMEmbed-ACL2024/DownstreamModel.py) đặt `nn.Softmax(dim=1)` trước `nn.CrossEntropyLoss()` trong [`main.py`](LLMEmbed-ACL2024/main.py), gây bão hòa gradient.
+   - **Unmasked Mean Pooling:** [`llama2_embedding/rep_extract.py`](LLMEmbed-ACL2024/llama2_embedding/rep_extract.py) lấy trung bình cả token `<pad>` khi pad cứng `max_length = 1024`, làm loãng biểu diễn ngữ nghĩa.
 
 ---
 
