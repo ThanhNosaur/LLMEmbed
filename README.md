@@ -42,70 +42,12 @@ Repository triển khai đầy đủ 2 phần chính của đồ án:
 | [`LLMEmbed-ACL2024/`](LLMEmbed-ACL2024/) | Mã nguồn nguyên bản 100% của tác giả bài báo gốc (`llama2_embedding/`, `bert_embedding/`, `roberta_embedding/`, `DownstreamModel.py`, `main.py`, `model_op*.py`). |
 | [`reproduction/`](reproduction/) | Notebook tự chứa chạy tái hiện `LLMEmbed #15` trên Kaggle `GPU T4 ×2` (`llmembed_reproduce_r52.ipynb`, `README.md`). |
 | [`llm2vec_extension/`](llm2vec_extension/) | Mã nguồn hướng mở rộng `LLM2Vec`: `run_llm2vec.py` (hỗ trợ đủ 5 tập `sst2/mr/agnews/r8/r52`), `llm2vec_r52.ipynb`, `requirements.txt`, `README.md`. |
-| [`results/`](results/) | Minh chứng kết quả chạy thật trên Kaggle (`llmembed_fp16/*.json,*.csv` và `llm2vec_fp16/llm2vec_*_results.json` cho đủ 5/5 tập). |
-| [`slides/`](slides/) | Mã nguồn slide thuyết trình LaTeX Beamer chủ đề Madrid Blue (`Nhom4_LLMEmbed_Madrid_Blue/`, biểu đồ 300 DPI) và gói nén Overleaf (`Nhom4_LLMEmbed_Madrid_Blue_Overleaf.zip`). |
-| [`README.md`](README.md) | Tài liệu tổng quan, sơ đồ pipeline, hướng dẫn tái lập từng bước và tổng hợp kết quả 5/5 bộ dữ liệu. |
+| [`results/`](results/) | Minh chứng kết quả chạy thật trên Kaggle (`llmembed_fp16/*.json,*.csv`, `llm2vec_fp16/llm2vec_*_results.json` cho đủ 5/5 tập) và biểu đồ tổng hợp (`results/figures/`). |
+| [`README.md`](README.md) | Tài liệu tổng quan, hướng dẫn tái lập từng bước và tổng hợp kết quả 5/5 bộ dữ liệu. |
 
 ---
 
-## 3. Sơ đồ Pipeline
-
-### 3.1. Pipeline Bài báo gốc — `LLMEmbed #15` (`Cat + Co + Avg + Cat`, 3 Backbones)
-
-```mermaid
-flowchart TD
-    IN["Văn bản đầu vào (Raw Text)"]
-
-    subgraph FROZEN["Trích xuất đặc trưng đóng băng (3 Backbones, FP16)"]
-        L["LLaMA-2-7B: 5 tầng cuối (32..28) + Mean Pool -> 5 x 4096"]
-        B["BERT-large: pooler_output -> 1024"]
-        R["RoBERTa-large: token đầu <s> -> 1024"]
-    end
-
-    IN --> L
-    IN --> B
-    IN --> R
-
-    subgraph FUSION["Hợp nhất tĩnh #15: Cat + Co + Avg + Cat (~25.89M params)"]
-        C["Nén 5 tầng LLaMA: 5 x Linear(4096->1024) + ReLU + Dropout(0.5)"]
-        S["Xếp chồng 7 vector: X (7 x 1024)"]
-        CO["Co-occurrence Pooling: P = 2*sigmoid(sigma * X*X^T) - 1 -> 49 chiều"]
-        AVG["Trung bình 5 tầng LLaMA gốc: a = Mean(L) -> 4096 chiều"]
-        CAT["Ghép nối: Concat(P, a) -> 4145 chiều"]
-    end
-
-    L --> C
-    L --> AVG
-    C --> S
-    B --> S
-    R --> S
-    S --> CO
-    CO --> CAT
-    AVG --> CAT
-
-    subgraph HEAD["Bộ phân loại (Trainable Classifier Head)"]
-        MLP["MLP: 4145 -> 1024 -> 256 -> C"]
-        LOSS["Cross-Entropy Loss -> y_hat"]
-    end
-
-    CAT --> MLP --> LOSS
-```
-
-### 3.2. Pipeline Hướng Mở rộng — `LLM2Vec` (1 Backbone Hai chiều `Mistral-7B`)
-
-```mermaid
-flowchart LR
-    IN["Văn bản + Task Instruction"] --> M["Mistral-7B (is_causal=False, MNTP + Supervised LoRA, FP16)"]
-    M --> P["Masked Mean Pooling + L2 Norm -> 4096-d (không cần Fusion)"]
-    P --> LR["Nhánh 1: Logistic Regression (chuẩn MTEB)"]
-    P --> MLP["Nhánh 2: MLP Head (4096 -> 1024 -> 256 -> C, 100 ep, 3 seeds)"]
-    LR --> OUT["Dự đoán + Accuracy / Macro-F1 / Rare-Med-Freq F1"]
-    MLP --> OUT
-```
-
----
-
-## 4. Hướng dẫn Cài đặt & Chạy lại từng bước (Reproducibility)
+## 3. Hướng dẫn Cài đặt & Chạy lại từng bước (Reproducibility)
 
 ### Yêu cầu môi trường
 - **Python:** `3.10` – `3.11`
@@ -158,13 +100,9 @@ done
 ```
 *(Trên Kaggle, có thể mở trực tiếp [`llm2vec_extension/llm2vec_r52.ipynb`](llm2vec_extension/llm2vec_r52.ipynb) với `GPU T4 × 2`.)*
 
-### Bước 4 — Biên dịch Slide báo cáo trên Overleaf
-
-Tải [`slides/Nhom4_LLMEmbed_Madrid_Blue_Overleaf.zip`](slides/Nhom4_LLMEmbed_Madrid_Blue_Overleaf.zip) lên [Overleaf](https://www.overleaf.com/) → chọn trình biên dịch `pdfLaTeX`, file chính `main.tex`, chế độ `Normal` → bấm **Recompile**.
-
 ---
 
-## 5. Định dạng Dữ liệu Đầu vào & Đầu ra (Input / Output Format)
+## 4. Định dạng Dữ liệu Đầu vào & Đầu ra (Input / Output Format)
 
 ### Input Format & Task Instruction (`LLM2Vec`)
 Các bộ dữ liệu được tải tự động qua HuggingFace `datasets` (`glue/sst2`, `imdb` chia 40k/10k seed 42 cho `MR`, `ag_news`) hoặc định dạng TextGCN chuẩn (`R8`, `R52`). Khi mã hóa với `LLM2Vec`, mỗi văn bản được gắn *instruction* theo đúng miền tác vụ:
@@ -183,9 +121,9 @@ Các bộ dữ liệu được tải tự động qua HuggingFace `datasets` (`g
 
 ---
 
-## 6. Kết quả Thực nghiệm Chính (Đủ 5/5 Bộ Dữ liệu, FP16, 100 Epochs)
+## 5. Kết quả Thực nghiệm Chính (Đủ 5/5 Bộ Dữ liệu, FP16, 100 Epochs)
 
-### 6.1. Tổng hợp Accuracy (%) — `LLMEmbed #15` vs `LLM2Vec`
+### 5.1. Tổng hợp Accuracy (%) — `LLMEmbed #15` vs `LLM2Vec`
 
 | Bộ dữ liệu | Paper Table 2 (A100 FP16) | LLMEmbed `#15` (Tái hiện FP16) | LLM2Vec + LR (MTEB) | LLM2Vec + MLP (3 seeds) | Minh chứng |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -196,9 +134,9 @@ Các bộ dữ liệu được tải tự động qua HuggingFace `datasets` (`g
 | **R52** (52 lớp) | 95.68% | 93.22% ± 0.04% | 90.62% | **95.73% ± 0.06%** | [LLM2Vec](results/llm2vec_fp16/llm2vec_r52_results.json) |
 | **Trung bình 5 tập** | **96.20%** | **95.04%** *(Δ = −1.16 pp)* | 94.45% | **95.77%** *(+0.73 pp vs tái hiện)* | — |
 
-![So sánh 5 bộ dữ liệu](slides/Nhom4_LLMEmbed_Madrid_Blue/figures/chart_5datasets_overview.png)
+![So sánh 5 bộ dữ liệu](results/figures/chart_5datasets_overview.png)
 
-### 6.2. Phân tích Chuyên sâu trên Tập Đuôi dài `R52` (52 lớp)
+### 5.2. Phân tích Chuyên sâu trên Tập Đuôi dài `R52` (52 lớp)
 
 | Phương pháp trên `R52` (FP16, 100 epochs) | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -206,9 +144,9 @@ Các bộ dữ liệu được tải tự động qua HuggingFace `datasets` (`g
 | `LLMEmbed #15` (tái hiện, 3 backbones) | 93.22% ± 0.04% | 49.85% | 0.00% | 68.54% | 90.34% |
 | **`LLM2Vec + MLP` (1 backbone Mistral-7B)** | **95.73% ± 0.06%** | **76.64%** | **48.25%** | **90.99%** | **92.94%** |
 
-![Phân tích chi tiết R52](slides/Nhom4_LLMEmbed_Madrid_Blue/figures/chart_llm2vec_r52.png)
+![Phân tích chi tiết R52](results/figures/chart_llm2vec_r52.png)
 
-### 6.3. Phân tích Nguyên nhân (WHY)
+### 5.3. Phân tích Nguyên nhân (WHY)
 1. **Tái hiện bám sát bài báo gốc trên đủ 5/5 tập (FP16, 100 epochs):** Trung bình 5 tập đạt **95.04%** (chỉ lệch **−1.16 pp** so với A100 của tác giả); riêng `MR` đạt **95.95% ± 0.22%** (vượt mốc 95.49% của bài báo gốc `+0.46 pp`).
 2. **Vì sao `LLM2Vec + MLP` vượt trội chỉ với 1 backbone thay vì 3?**
    - **Bidirectional Attention (`is_causal=False`) + MNTP + Supervised Contrastive Learning** giúp một mình `Mistral-7B` gom cụm ngữ nghĩa sắc nét theo cả hai chiều trái–phải mà không cần ghép thêm `BERT` + `RoBERTa` và ~25.89M tham số Fusion.
@@ -219,7 +157,7 @@ Các bộ dữ liệu được tải tự động qua HuggingFace `datasets` (`g
 
 ---
 
-## 7. Tài liệu Tham khảo (References)
+## 6. Tài liệu Tham khảo (References)
 
 1. **Liu, C., Zhang, H., Zhao, K., Ju, X., & Yang, L. (2024).** *LLMEmbed: Rethinking Lightweight LLM's Genuine Function in Text Classification.* Proceedings of ACL 2024, Vol. 1, pp. 7994–8004.
 2. **BehnamGhader, P., Adlakha, V., Mosbach, M., Bahdanau, D., Chapados, N., & Reddy, S. (2024).** *LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders.* Conference on Language Modeling (COLM 2024).
