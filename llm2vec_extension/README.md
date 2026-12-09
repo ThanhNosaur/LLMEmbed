@@ -1,23 +1,25 @@
-# LLM2Vec Extension (BehnamGhader et al., COLM 2024)
+# Hướng Phát triển — Mở rộng So sánh với LLM2Vec (COLM 2024)
 
-Thực nghiệm mở rộng so sánh trực tiếp phương pháp **LLM2Vec** (*Large Language Models Are Secretly Powerful Text Encoders*, COLM 2024) với bài báo gốc **LLMEmbed** (ACL 2024) trên tập dữ liệu **`R52`** (52 lớp tài chính, TextGCN split).
+Thư mục này triển khai pipeline trích xuất đặc trưng một backbone hai chiều **LLM2Vec** (`McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp` + LoRA `...-supervised`, `4096`-d, Masked Mean Pooling + L2 Norm + Task Instruction) và đánh giá trên **đủ 5/5 bộ dữ liệu chuẩn** của bài báo gốc (`SST-2`, `MR`, `AGNews`, `R8`, `R52`).
 
-## Mô hình sử dụng (chính chủ McGill-NLP, công khai — không cần `HF_TOKEN`)
-- **Base MNTP:** `McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp` (bật bidirectional self-attention `is_causal = False`).
-- **Supervised Contrastive LoRA:** `McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp-supervised` (merge trọng số `merge_and_unload`).
-- **Trích xuất:** Masked Mean Pooling + L2 Normalization (đóng băng hoàn toàn ở FP16, vector `4096` chiều).
-- **Bộ phân loại đánh giá:**
-  1. `LogisticRegression` (chuẩn MTEB Classification của bài báo LLM2Vec).
-  2. `MLP` (`4096 -> 1024 -> 256 -> 52`, 100 epochs, 3 seeds `42/43/44`, chọn checkpoint theo `val_accuracy`).
+## Cài đặt thư viện
 
-## Cách chạy
-
-### 1. Trên Kaggle Notebook (`GPU T4 ×2`, `Internet: On`)
-- Tải [`llm2vec_r52.ipynb`](llm2vec_r52.ipynb) lên Kaggle và bấm **Run All**.
-
-### 2. Qua dòng lệnh (CLI)
 ```bash
-cd llm2vec_extension
-pip install -r requirements.txt
-python run_llm2vec.py --dataset r52 --output runs/llm2vec_r52 --epochs 100 --seeds 42 43 44
+pip install -r llm2vec_extension/requirements.txt
 ```
+
+## Chạy thực nghiệm cho từng bộ dữ liệu (FP16, 100 epochs, 3 seeds)
+
+```bash
+# Chạy từng bộ dữ liệu: sst2 | mr | agnews | r8 | r52
+python llm2vec_extension/run_llm2vec.py --dataset sst2   --precision fp16 --epochs 100 --seeds 42 43 44 --output-dir outputs/llm2vec_sst2
+python llm2vec_extension/run_llm2vec.py --dataset mr     --precision fp16 --epochs 100 --seeds 42 43 44 --output-dir outputs/llm2vec_mr
+python llm2vec_extension/run_llm2vec.py --dataset agnews --precision fp16 --epochs 100 --seeds 42 43 44 --output-dir outputs/llm2vec_agnews
+python llm2vec_extension/run_llm2vec.py --dataset r8     --precision fp16 --epochs 100 --seeds 42 43 44 --output-dir outputs/llm2vec_r8
+python llm2vec_extension/run_llm2vec.py --dataset r52    --precision fp16 --epochs 100 --seeds 42 43 44 --output-dir outputs/llm2vec_r52
+```
+
+Hoặc chạy trực tiếp trên Kaggle `GPU T4 x2` qua notebook [`llm2vec_r52.ipynb`](llm2vec_r52.ipynb).
+
+## Minh chứng kết quả
+Toàn bộ file JSON đầu ra trên đủ 5/5 bộ dữ liệu (`LR` + `MLP` 3 seeds, kèm Accuracy, Macro-F1 và nhóm tần suất lớp) được lưu tại [`../results/llm2vec_fp16/`](../results/llm2vec_fp16/).

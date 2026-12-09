@@ -1,0 +1,50 @@
+\subsection{Kết luận \& Hướng cải tiến}
+
+\begin{frame}{Kết luận Tổng hợp \& Hướng Phát triển}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Kết luận chính}
+                \begin{itemize}
+                    \item \textbf{Giá trị của \texttt{LLMEmbed} (ACL 2024):} Chứng minh Lightweight LLM đóng băng làm \emph{feature extractor} vượt trội Prompt-based cả về độ chính xác lẫn chi phí (tiết kiệm 60--70 lần thời gian \& điện năng).
+                    \item \textbf{Đột phá từ \texttt{LLM2Vec} (COLM 2024) trên đủ 5/5 tập:} Chỉ dùng \textbf{1 backbone hai chiều (\texttt{Mistral-7B})} thay vì 3 mô hình, \texttt{LLM2Vec + MLP} đạt \textbf{95.77\%} trung bình 5 tập (vượt tái lập \texttt{LLMEmbed \#15} 5/5 FP16 \textbf{+0.73 pp}); riêng \texttt{R52} vượt \textbf{+2.51 pp Acc}, \textbf{+26.79 pp Macro-F1} và \textbf{+48.25 pp Rare F1}.
+                    \item \textbf{Bài học đánh giá:} Trên dữ liệu đuôi dài như \texttt{R52}, \textbf{Macro-F1} và \textbf{Rare F1} phản ánh chất lượng biểu diễn trung thực hơn Accuracy đơn lẻ.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Hạn chế \& Hướng phát triển (Future Work)}
+                \begin{itemize}
+                    \item \textbf{Văn bản rất dài (Long-text):} Kết hợp cửa sổ trượt (\emph{sliding window}) khi văn bản vượt giới hạn \texttt{max\_length = 512} của \texttt{LLM2Vec}.
+                    \item \textbf{Xử lý Long-tail nâng cao:} Kết hợp \texttt{LLM2Vec + MLP} với \textbf{Logit Adjustment} hoặc Focal Loss để đẩy \textbf{Rare F1} vượt xa mốc 48.25\%.
+                    \item \textbf{Thích nghi miền chuyên ngành:} Thử nghiệm PEFT/LoRA nhẹ cho dữ liệu chuyên sâu (y khoa, pháp lý).
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\subsection{Tài liệu tham khảo}
+
+\begin{frame}{Tài liệu Tham khảo (References)}
+    \scriptsize
+    \begin{enumerate}
+        \setlength{\itemsep}{4pt}
+        \item \textbf{Liu, C., Zhang, H., Zhao, K., Ju, X., \& Yang, L. (2024).} \textit{LLMEmbed: Rethinking Lightweight LLM's Genuine Function in Text Classification.} Proceedings of ACL 2024, Vol. 1, pp. 7994--8004.
+        \item \textbf{BehnamGhader, P., Adlakha, V., Mosbach, M., Bahdanau, D., Chapados, N., \& Reddy, S. (2024).} \textit{LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders.} Conference on Language Modeling (COLM 2024).
+        \item \textbf{Sun, X., Li, X., Li, J., Wu, F., Guo, S., Zhang, T., \& Wang, G. (2023).} \textit{Text Classification via Large Language Models (CARP).} Findings of EMNLP 2023, pp. 8990--9005.
+        \item \textbf{Touvron, H., Martin, L., Stone, K., et al. (2023).} \textit{Llama 2: Open Foundation and Fine-Tuned Chat Models.} arXiv preprint arXiv:2307.09288.
+        \item \textbf{Jiang, A. Q., Sablayrolles, A., Mensch, A., et al. (2023).} \textit{Mistral 7B.} arXiv preprint arXiv:2310.06825.
+        \item \textbf{Devlin, J., Chang, M.-W., Lee, K., \& Toutanova, K. (2019).} \textit{BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding.} NAACL-HLT 2019, pp. 4171--4186.
+        \item \textbf{Liu, Y., Ott, M., Goyal, N., et al. (2019).} \textit{RoBERTa: A Robustly Optimized BERT Pretraining Approach.} arXiv preprint arXiv:1907.11692.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}[plain]
+    \vfill
+    \begin{center}
+        {\Huge\bfseries\color{mainblue} CẢM ƠN CÔ VÀ CÁC BẠN ĐÃ LẮNG NGHE!}\\[0.4cm]
+        {\large\color{gray} Q \& A --- Thảo luận \& Giải đáp câu hỏi}\\[0.5cm]
+        {\small\color{mainblue} GitHub: \texttt{https://github.com/ThanhNosaur/LLMEmbed}}
+    \end{center}
+    \vfill
+\end{frame}

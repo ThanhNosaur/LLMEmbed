@@ -1,0 +1,70 @@
+{
+  "paper": "LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders (BehnamGhader et al., COLM 2024)",
+  "base_model": "McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp",
+  "peft_model": "McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp-supervised",
+  "dataset": "mr",
+  "train_samples": 40000,
+  "test_samples": 10000,
+  "classes": 2,
+  "max_length": 512,
+  "extraction_seconds": 22732.815218563,
+  "logistic_regression": {
+    "accuracy": 0.9535,
+    "macro_f1": 0.9534999437349319,
+    "micro_f1": 0.9535,
+    "rare_macro_f1": null,
+    "medium_macro_f1": null,
+    "frequent_macro_f1": 0.9534999437349319
+  },
+  "mlp_controlled_runs": [
+    {
+      "accuracy": 0.9549,
+      "macro_f1": 0.9548999634689704,
+      "micro_f1": 0.9549,
+      "rare_macro_f1": null,
+      "medium_macro_f1": null,
+      "frequent_macro_f1": 0.9548999634689704,
+      "seed": 42,
+      "best_epoch": 9,
+      "val_accuracy": 0.956
+    },
+    {
+      "accuracy": 0.9548,
+      "macro_f1": 0.9547991249110583,
+      "micro_f1": 0.9548,
+      "rare_macro_f1": null,
+      "medium_macro_f1": null,
+      "frequent_macro_f1": 0.9547991249110583,
+      "seed": 43,
+      "best_epoch": 7,
+      "val_accuracy": 0.956
+    },
+    {
+      "accuracy": 0.954,
+      "macro_f1": 0.9539907226893232,
+      "micro_f1": 0.954,
+      "rare_macro_f1": null,
+      "medium_macro_f1": null,
+      "frequent_macro_f1": 0.9539907226893232,
+      "seed": 44,
+      "best_epoch": 6,
+      "val_accuracy": 0.95475
+    }
+  ],
+  "mlp_controlled_mean": {
+    "accuracy": 0.9545666666666666,
+    "macro_f1": 0.9545632703564507,
+    "micro_f1": 0.9545666666666666,
+    "rare_macro_f1": null,
+    "medium_macro_f1": null,
+    "frequent_macro_f1": 0.9545632703564507
+  },
+  "mlp_controlled_std": {
+    "accuracy": 0.0004932882862316341,
+    "macro_f1": 0.0004983976595453551,
+    "micro_f1": 0.0004932882862316341,
+    "rare_macro_f1": null,
+    "medium_macro_f1": null,
+    "frequent_macro_f1": 0.0004983976595453551
+  }
+}

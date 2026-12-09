@@ -19,3 +19,8 @@ kaggle_experiment/llmembed_plusplus.zip
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Local reference materials (do not push to GitHub)
+BaoCaoBuoi1/
+Methodology & Architecture.pdf
+Slide_Máy_học.zip

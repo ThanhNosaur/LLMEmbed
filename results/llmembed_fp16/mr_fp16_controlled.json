@@ -1,0 +1,42 @@
+{
+  "dataset": "mr",
+  "experiment": "exp0",
+  "protocol": "controlled",
+  "precision": "fp16",
+  "epochs": 100,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "accuracy_mean": 0.9595333333333333,
+  "accuracy_std": 0.0021939310229205926,
+  "macro_f1_mean": 0.959532250296322,
+  "macro_f1_std": 0.00219562086267164,
+  "runs": [
+    {
+      "seed": 42,
+      "best_epoch": 41,
+      "val_accuracy": 0.9605,
+      "test_accuracy": 0.957,
+      "test_macro_f1": 0.9569969657059003,
+      "training_seconds": 210.98097832399998
+    },
+    {
+      "seed": 43,
+      "best_epoch": 13,
+      "val_accuracy": 0.959,
+      "test_accuracy": 0.9608,
+      "test_macro_f1": 0.960799974911984,
+      "training_seconds": 199.23705267499997
+    },
+    {
+      "seed": 44,
+      "best_epoch": 36,
+      "val_accuracy": 0.95925,
+      "test_accuracy": 0.9608,
+      "test_macro_f1": 0.9607998102710817,
+      "training_seconds": 204.31931838600008
+    }
+  ]
+}

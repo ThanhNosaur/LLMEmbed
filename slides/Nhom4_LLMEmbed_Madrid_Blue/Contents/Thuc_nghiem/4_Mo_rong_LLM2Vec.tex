@@ -1,0 +1,102 @@
+\subsection{Hướng phát triển: Mở rộng so sánh với LLM2Vec (COLM 2024)}
+
+\begin{frame}{Hướng Phát triển: Phương pháp Mở rộng \texttt{LLM2Vec} (COLM 2024)}
+    \begin{block}{Động lực: Khắc phục điểm nghẽn kiến trúc của \texttt{LLMEmbed}}
+        \texttt{LLMEmbed} phải ghép \textbf{3 backbone} (\texttt{LLaMA-2-7B} + \texttt{BERT} + \texttt{RoBERTa}) để bù đắp nhược điểm \emph{causal attention} đơn chiều của Decoder LLM. Nhóm đối chiếu trực tiếp với \textbf{LLM2Vec} \textit{(BehnamGhader et al., COLM 2024)} --- biến chính một Decoder LLM duy nhất thành Text Encoder hai chiều.
+    \end{block}
+
+    \vspace{0.08cm}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{3 bước chuyển đổi trong \texttt{LLM2Vec} (\texttt{Mistral-7B})}
+                \begin{enumerate}
+                    \item \textbf{Bật Bidirectional Attention (\texttt{is\_causal=False}):} Mọi token nhìn thấy cả ngữ cảnh trái và phải.
+                    \item \textbf{MNTP (Masked Next Token Prediction):} Huấn luyện LoRA nhẹ để thích nghi với mặt nạ hai chiều.
+                    \item \textbf{Supervised Contrastive Learning:} Gom cụm văn bản cùng ngữ nghĩa $\Rightarrow$ \textbf{Masked Mean Pooling + L2 Norm + Instruction} ($4096$-d).
+                \end{enumerate}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{table}
+                \centering
+                \caption{Đối chiếu trực diện 2 pipeline trên cùng dữ liệu.}
+                \resizebox{\textwidth}{!}{
+                \begin{tabular}{@{}lcc@{}}
+                    \toprule
+                    \textbf{Tiêu chí} & \textbf{LLMEmbed \#15} & \textbf{LLM2Vec} \\
+                    \midrule
+                    Số backbone & 3 (LLaMA2+BERT+RoB) & \textbf{1 (Mistral-7B)} \\
+                    Attention LLM & Causal (1 chiều) & \textbf{Bidirectional (2 chiều)} \\
+                    Pooling & Unmasked / Masked & \textbf{Masked + L2 Norm} \\
+                    Task Instruction & Không & \textbf{Có (theo tác vụ)} \\
+                    Tham số Fusion & $\sim$25.89M & \textbf{Không cần Fusion} \\
+                    \bottomrule
+                \end{tabular}}
+            \end{table}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Kết quả Mở rộng: So sánh Đủ 5/5 Tập (\texttt{LLMEmbed} vs \texttt{LLM2Vec})}
+    \vspace{-0.18cm}
+    \begin{table}
+        \centering
+        \renewcommand{\arraystretch}{0.92}
+        \caption{\scriptsize Accuracy (\%) trên đủ 5 tập chuẩn: \texttt{LLMEmbed \#15} vs \texttt{LLM2Vec} (FP16, 100 epochs, 3 seeds \texttt{42/43/44}).}\vspace{0.02cm}
+        \resizebox{0.90\textwidth}{!}{
+        \begin{tabular}{@{}lcccc@{}}
+            \toprule
+            \textbf{Tập dữ liệu} & \textbf{Paper \#15 (A100)} & \textbf{LLMEmbed \#15 (Tái lập)} & \textbf{LLM2Vec + LR (MTEB)} & \textbf{LLM2Vec + MLP (3 seeds)} \\
+            \midrule
+            \textbf{SST-2} (2 lớp) & 95.76\% & 93.92\% & 95.18\% & \textbf{95.49\% $\pm$ 0.07\%} \\
+            \textbf{MR} (40k/10k) & 95.49\% & \textbf{95.95\% $\pm$ 0.22\%} & 95.35\% & 95.46\% $\pm$ 0.05\% \\
+            \textbf{AGNews} (4 lớp) & 95.83\% & \textbf{94.81\% $\pm$ 0.02\%} & 93.24\% & 94.46\% $\pm$ 0.11\% \\
+            \textbf{R8} (8 lớp) & 98.22\% & 97.32\% $\pm$ 0.03\% & \textbf{97.85\%} & 97.73\% $\pm$ 0.13\% \\
+            \textbf{R52} (52 lớp) & 95.68\% & 93.22\% $\pm$ 0.04\% & 90.62\% & \textbf{95.73\% $\pm$ 0.06\%} \\
+            \midrule
+            \rowcolor{softblue}
+            \textbf{Trung bình 5 tập} & \textbf{96.20\%} & 95.04\% & 94.45\% & \textbf{95.77\%} \\
+            \bottomrule
+        \end{tabular}}
+    \end{table}
+
+    \vspace{-0.28cm}
+    \begin{center}
+        \includegraphics[height=0.25\textheight,keepaspectratio]{figures/chart_5datasets_overview.png}
+    \end{center}
+
+    \vspace{-0.25cm}
+    \begin{block}{Kết luận trên đủ 5 bộ dữ liệu}
+        \footnotesize Chỉ dùng \textbf{1 backbone \texttt{Mistral-7B}}, \textbf{\texttt{LLM2Vec + MLP}} đạt trung bình \textbf{95.77\%} --- vượt \textbf{+0.73 pp} so với tái lập \texttt{LLMEmbed \#15} (3 backbones), vượt \textbf{+1.32 pp} so với \texttt{LLM2Vec + LR}, và tiệm cận mốc A100 bài gốc (96.20\%).
+    \end{block}
+\end{frame}
+
+\begin{frame}{Kết quả Chi tiết trên \texttt{R52}: Bứt phá ở Macro-F1 \& Lớp hiếm}
+    \vspace{-0.15cm}
+    \begin{table}
+        \centering
+        \renewcommand{\arraystretch}{0.95}
+        \caption{\scriptsize Đánh giá theo nhóm tần suất lớp trên \texttt{R52} (52 lớp, FP16, 100 epochs, 3 seeds \texttt{42/43/44}).}\vspace{0.02cm}
+        \resizebox{0.92\textwidth}{!}{
+        \begin{tabular}{@{}lccccc@{}}
+            \toprule
+            \textbf{Phương pháp trên \texttt{R52}} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Rare ($<10$)} & \textbf{Med. (10--49)} & \textbf{Freq. ($\ge 50$)} \\
+            \midrule
+            LLM2Vec + LogisticRegression (MTEB) & 90.62\% & 38.43\% & 0.00\% & 40.02\% & 86.01\% \\
+            LLMEmbed gốc \#15 (tái lập, 3 backbones) & 93.22\% $\pm$ 0.04\% & 49.85\% & 0.00\% & 68.54\% & 90.34\% \\
+            \rowcolor{softblue}
+            \textbf{LLM2Vec + MLP (1 backbone Mistral-7B)} & \textbf{95.73\% $\pm$ 0.06\%} & \textbf{76.64\%} & \textbf{48.25\%} & \textbf{90.99\%} & \textbf{92.94\%} \\
+            \bottomrule
+        \end{tabular}}
+    \end{table}
+
+    \vspace{-0.22cm}
+    \begin{center}
+        \includegraphics[height=0.33\textheight,keepaspectratio]{figures/chart_llm2vec_r52.png}
+    \end{center}
+
+    \vspace{-0.20cm}
+    \begin{block}{Kết luận}
+        \footnotesize \textbf{\texttt{LLM2Vec + MLP}} dẫn đầu tuyệt đối trên \texttt{R52}: vượt \textbf{+2.51 pp Acc}, \textbf{+26.79 pp Macro-F1} và kéo \textbf{Rare F1} từ \textbf{0.00\% $\to$ 48.25\%} chỉ với 1 backbone duy nhất.
+    \end{block}
+\end{frame}

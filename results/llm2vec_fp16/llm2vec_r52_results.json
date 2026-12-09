@@ -1,0 +1,67 @@
+{
+  "paper": "LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders (BehnamGhader et al., COLM 2024)",
+  "base_model": "McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp",
+  "peft_model": "McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp-supervised",
+  "dataset": "r52",
+  "classes": 52,
+  "extraction_seconds": 3430.01619653,
+  "logistic_regression": {
+    "accuracy": 0.9061526479750779,
+    "macro_f1": 0.3843136606913247,
+    "micro_f1": 0.9061526479750779,
+    "rare_macro_f1": 0.0,
+    "medium_macro_f1": 0.4001623043915534,
+    "frequent_macro_f1": 0.8600568968719009
+  },
+  "mlp_controlled_runs": [
+    {
+      "accuracy": 0.9579439252336449,
+      "macro_f1": 0.7704475634623716,
+      "micro_f1": 0.9579439252336449,
+      "rare_macro_f1": 0.5010582010582011,
+      "medium_macro_f1": 0.904881894565689,
+      "frequent_macro_f1": 0.9280686667125461,
+      "seed": 42,
+      "best_epoch": 52,
+      "val_accuracy": 0.9682779456193353
+    },
+    {
+      "accuracy": 0.9567757009345794,
+      "macro_f1": 0.758150667246414,
+      "micro_f1": 0.9567757009345794,
+      "rare_macro_f1": 0.4601953601953602,
+      "medium_macro_f1": 0.9110209698677497,
+      "frequent_macro_f1": 0.9248214063505457,
+      "seed": 43,
+      "best_epoch": 42,
+      "val_accuracy": 0.9682779456193353
+    },
+    {
+      "accuracy": 0.9571651090342679,
+      "macro_f1": 0.7706752866016117,
+      "micro_f1": 0.9571651090342679,
+      "rare_macro_f1": 0.4861348528015195,
+      "medium_macro_f1": 0.9136695032730838,
+      "frequent_macro_f1": 0.9353298734040513,
+      "seed": 44,
+      "best_epoch": 31,
+      "val_accuracy": 0.9637462235649547
+    }
+  ],
+  "mlp_controlled_mean": {
+    "accuracy": 0.9572949117341641,
+    "macro_f1": 0.7664245057701323,
+    "micro_f1": 0.9572949117341641,
+    "rare_macro_f1": 0.48246280468502695,
+    "medium_macro_f1": 0.9098574559021743,
+    "frequent_macro_f1": 0.929406648822381
+  },
+  "mlp_controlled_std": {
+    "accuracy": 0.0005948306976838193,
+    "macro_f1": 0.007166258953907664,
+    "micro_f1": 0.0005948306976838193,
+    "rare_macro_f1": 0.020677424739866467,
+    "medium_macro_f1": 0.004507864268102717,
+    "frequent_macro_f1": 0.005380484833946842
+  }
+}
