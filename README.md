@@ -1,12 +1,12 @@
-# LLMEmbed (ACL 2024) — Tái hiện 5/5 Bộ Dữ liệu & Mở rộng với LLM2Vec (COLM 2024)
+# LLMEmbed (ACL 2024) — Tái hiện & Mở rộng với LLM2Vec (COLM 2024)
 
 > **Đồ án môn học CS221 — Xử lý Ngôn ngữ Tự nhiên** · Trường Đại học Công nghệ Thông tin, ĐHQG-HCM (UIT – VNUHCM)  
 > **Giảng viên hướng dẫn:** TS. Nguyễn Thị Quý  
 > **GitHub nhóm:** [https://github.com/ThanhNosaur/LLMEmbed](https://github.com/ThanhNosaur/LLMEmbed)
 
 Repository triển khai đầy đủ 2 phần chính của đồ án:
-1. **Tái hiện bài báo gốc (`LLMEmbed`, Liu et al., ACL 2024):** Chạy lại mô hình tối ưu `#15` (`Cat+Co+Avg+Cat`, 3 backbone đóng băng `LLaMA-2-7B` + `BERT-large` + `RoBERTa-large`) trên **đủ 5/5 bộ dữ liệu chuẩn** (`SST-2`, `MR`, `AGNews`, `R8`, `R52`) ở chuẩn **FP16, 100 epochs**.
-2. **Hướng phát triển — Mở rộng so sánh với `LLM2Vec` (BehnamGhader et al., COLM 2024):** Thay 3 backbone rời rạc bằng **1 Decoder LLM hai chiều duy nhất (`Mistral-7B` + MNTP + Supervised Contrastive)** trên cùng cả 5/5 bộ dữ liệu với cùng chuẩn **FP16, 100 epochs, 3 seeds `42/43/44`**, kèm phân tích chuyên sâu theo tần suất lớp (`Rare / Medium / Frequent`) trên tập đuôi dài `R52`.
+1. **Tái hiện bài báo gốc (`LLMEmbed`, Liu et al., ACL 2024):** Chạy lại mô hình `LLMEmbed` (`Cat + Co + Avg + Cat`, 3 backbone đóng băng `LLaMA-2-7B` + `BERT-large` + `RoBERTa-large`) trên 5 bộ dữ liệu chuẩn (`SST-2`, `MR`, `AGNews`, `R8`, `R52`).
+2. **Hướng phát triển — Mở rộng so sánh với `LLM2Vec` (BehnamGhader et al., COLM 2024):** Thay 3 backbone rời rạc bằng **1 Decoder-only LLM hai chiều duy nhất (`Mistral-7B` + MNTP + Supervised Contrastive)** trên cùng 5 bộ dữ liệu benchmark, kèm phân tích chuyên sâu theo tần suất lớp (`Rare / Medium / Frequent`) trên tập *long-tail* `R52`.
 
 ### Thành viên Nhóm 4 (UIT – VNUHCM)
 
@@ -40,10 +40,10 @@ Repository triển khai đầy đủ 2 phần chính của đồ án:
 | Thành phần | Vai trò |
 | :--- | :--- |
 | [`LLMEmbed-ACL2024/`](LLMEmbed-ACL2024/) | Mã nguồn nguyên bản 100% của tác giả bài báo gốc (`llama2_embedding/`, `bert_embedding/`, `roberta_embedding/`, `DownstreamModel.py`, `main.py`, `model_op*.py`). |
-| [`reproduction/`](reproduction/) | Notebook tự chứa chạy tái hiện `LLMEmbed #15` trên Kaggle `GPU T4 ×2` (`llmembed_reproduce_r52.ipynb`, `README.md`). |
-| [`llm2vec_extension/`](llm2vec_extension/) | Mã nguồn hướng mở rộng `LLM2Vec`: `run_llm2vec.py` (hỗ trợ đủ 5 tập `sst2/mr/agnews/r8/r52`), `llm2vec_r52.ipynb`, `requirements.txt`, `README.md`. |
-| [`results/`](results/) | Minh chứng kết quả chạy thật trên Kaggle (`llmembed_fp16/*.json,*.csv`, `llm2vec_fp16/llm2vec_*_results.json` cho đủ 5/5 tập) và biểu đồ tổng hợp (`results/figures/`). |
-| [`README.md`](README.md) | Tài liệu tổng quan, hướng dẫn tái lập từng bước và tổng hợp kết quả 5/5 bộ dữ liệu. |
+| [`reproduction/`](reproduction/) | Notebook tự chứa chạy tái hiện `LLMEmbed` trên Kaggle `GPU T4 ×2` (`llmembed_reproduce_r52.ipynb`, `README.md`). |
+| [`llm2vec_extension/`](llm2vec_extension/) | Mã nguồn hướng mở rộng `LLM2Vec`: `run_llm2vec.py` (hỗ trợ 5 tập `sst2/mr/agnews/r8/r52`), `llm2vec_r52.ipynb`, `requirements.txt`, `README.md`. |
+| [`results/`](results/) | Minh chứng kết quả chạy thật trên Kaggle (`llmembed_fp16/*.json,*.csv`, `llm2vec_fp16/llm2vec_*_results.json`) và biểu đồ tổng hợp (`results/figures/`). |
+| [`README.md`](README.md) | Tài liệu tổng quan, hướng dẫn tái lập từng bước và tổng hợp kết quả thực nghiệm. |
 
 ---
 
@@ -70,7 +70,7 @@ pip install -r llm2vec_extension/requirements.txt
 python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
 ```
 
-### Bước 2 — Chạy tái hiện bài báo gốc `LLMEmbed #15`
+### Bước 2 — Chạy tái hiện bài báo gốc `LLMEmbed`
 
 - **Cách A (Notebook tự chứa trên Kaggle `GPU T4 × 2` — khuyến nghị):**
   Tải [`reproduction/llmembed_reproduce_r52.ipynb`](reproduction/llmembed_reproduce_r52.ipynb) lên Kaggle, bật **Internet: On**, thêm Secret `HF_TOKEN`, bấm **Save & Run All**.
@@ -81,12 +81,12 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
   python llama2_embedding/rep_extract.py
   python bert_embedding/rep_extract.py
   python roberta_embedding/rep_extract.py
-  # 2. Huấn luyện bộ phân loại hợp nhất #15 (100 epochs, batch_size=1024, lr=1e-4)
+  # 2. Huấn luyện bộ phân loại hợp nhất Cat+Co+Avg+Cat (100 epochs, batch_size=1024, lr=1e-4)
   python main.py
   ```
   *(Chi tiết đường dẫn dữ liệu gốc xem tại [`LLMEmbed-ACL2024/README.md`](LLMEmbed-ACL2024/README.md).)*
 
-### Bước 3 — Chạy hướng mở rộng `LLM2Vec` trên đủ 5/5 bộ dữ liệu
+### Bước 3 — Chạy hướng mở rộng `LLM2Vec` trên 5 bộ dữ liệu
 
 ```bash
 for ds in sst2 mr agnews r8 r52; do
@@ -116,18 +116,18 @@ Các bộ dữ liệu được tải tự động qua HuggingFace `datasets` (`g
 | **R52** | 6,532 / 2,568 | 52 | `Classify the given Reuters news article into its topic category:` |
 
 ### Output Format (lưu minh chứng tại `results/`)
-- **Tái hiện `LLMEmbed #15` (`results/llmembed_fp16/`):** file `.csv` / `.json` ghi rõ `dataset`, `protocol`, `precision` (`fp16`), `epochs` (`100`), `seeds` (`42, 43, 44`), `accuracy_mean`, `accuracy_std`, `macro_f1_mean`, `best_epoch` và chi tiết từng seed.
+- **Tái hiện `LLMEmbed` (`results/llmembed_fp16/`):** file `.csv` / `.json` ghi rõ `dataset`, `protocol`, `precision`, `epochs`, `seeds` (`42, 43, 44`), `accuracy_mean`, `accuracy_std`, `macro_f1_mean`, `best_epoch` và chi tiết từng seed.
 - **Mở rộng `LLM2Vec` (`results/llm2vec_fp16/llm2vec_<dataset>_results.json`):** gồm cấu hình model, thời gian trích xuất, kết quả `logreg` (chuẩn MTEB) và `mlp_summary` (trung bình ± độ lệch chuẩn trên 3 seeds `42/43/44` cho `accuracy`, `macro_f1`, `rare_macro_f1`, `medium_macro_f1`, `frequent_macro_f1`).
 
 ---
 
-## 5. Kết quả Thực nghiệm Chính (Đủ 5/5 Bộ Dữ liệu, FP16, 100 Epochs)
+## 5. Kết quả Thực nghiệm Chính
 
-### 5.1. Tổng hợp Accuracy (%) — `LLMEmbed #15` vs `LLM2Vec`
+### 5.1. Tổng hợp Accuracy (%) — `LLMEmbed` vs `LLM2Vec`
 
-| Bộ dữ liệu | Paper Table 2 (A100 FP16) | LLMEmbed `#15` (Tái hiện FP16) | LLM2Vec + LR (MTEB) | LLM2Vec + MLP (3 seeds) | Minh chứng |
+| Bộ dữ liệu | Paper Table 2 (A100) | LLMEmbed (Tái hiện) | LLM2Vec + LR (MTEB) | LLM2Vec + MLP (3 seeds) | Minh chứng |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **SST-2** (2 lớp) | 95.76% | 93.92% *(author)* | 95.18% | **95.49% ± 0.07%** | [JSON](results/llm2vec_fp16/llm2vec_sst2_results.json) |
+| **SST-2** (2 lớp) | 95.76% | 93.92% | 95.18% | **95.49% ± 0.07%** | [JSON](results/llm2vec_fp16/llm2vec_sst2_results.json) |
 | **MR** (40k/10k) | 95.49% | **95.95% ± 0.22%** | 95.35% | 95.46% ± 0.05% | [LLMEmbed](results/llmembed_fp16/mr_fp16_controlled.json) · [LLM2Vec](results/llm2vec_fp16/llm2vec_mr_results.json) |
 | **AGNews** (4 lớp) | 95.83% | **94.81% ± 0.02%** | 93.24% | 94.46% ± 0.11% | [LLMEmbed](results/llmembed_fp16/agnews_fp16_ablation.csv) · [LLM2Vec](results/llm2vec_fp16/llm2vec_agnews_results.json) |
 | **R8** (8 lớp) | 98.22% | 97.32% ± 0.03% | **97.85%** | 97.73% ± 0.13% | [LLMEmbed](results/llmembed_fp16/r8_fp16_ablation.csv) · [LLM2Vec](results/llm2vec_fp16/llm2vec_r8_results.json) |
@@ -138,22 +138,22 @@ Các bộ dữ liệu được tải tự động qua HuggingFace `datasets` (`g
 
 ### 5.2. Phân tích Chuyên sâu trên Tập Đuôi dài `R52` (52 lớp)
 
-| Phương pháp trên `R52` (FP16, 100 epochs) | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
+| Phương pháp trên `R52` | Accuracy | Macro-F1 | Rare F1 (`<10`) | Medium F1 (`10–49`) | Frequent F1 (`>=50`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | `LLM2Vec` + LogisticRegression (MTEB) | 90.62% | 38.43% | 0.00% | 40.02% | 86.01% |
-| `LLMEmbed #15` (tái hiện, 3 backbones) | 93.22% ± 0.04% | 49.85% | 0.00% | 68.54% | 90.34% |
+| `LLMEmbed` (tái hiện, 3 backbones) | 93.22% ± 0.04% | 49.85% | 0.00% | 68.54% | 90.34% |
 | **`LLM2Vec + MLP` (1 backbone Mistral-7B)** | **95.73% ± 0.06%** | **76.64%** | **48.25%** | **90.99%** | **92.94%** |
 
 ![Phân tích chi tiết R52](results/figures/chart_llm2vec_r52.png)
 
 ### 5.3. Phân tích Nguyên nhân (WHY)
-1. **Tái hiện bám sát bài báo gốc trên đủ 5/5 tập (FP16, 100 epochs, 3 seeds):** Trung bình 5 tập đạt **95.04%** (lệch **−1.16 pp** so với A100 của tác giả). Chênh lệch nhẹ này xuất phát từ: (i) giao thức `controlled` tách riêng **10% stratified validation** (`seed=42`) để chọn `best_epoch` chống rò rỉ dữ liệu tập test (*test leakage*), (ii) sửa 2 lỗi cài đặt của mã nguồn gốc (*Double-Softmax* và *Unmasked Mean Pooling*, giúp riêng `MR` đạt **95.95% ± 0.22%**, vượt Table 2 `+0.46 pp`), và (iii) khác biệt phần cứng (`Kaggle Tesla T4` vs `A100-40G`). Đối với tập `MR` (50,000 review dài), bước trích xuất 3 backbone đóng băng được chia song song 2 shard độc lập (`25,000` mẫu/shard) rồi ghép nguyên vẹn trước khi huấn luyện `#15` (tương đương toán học 100%).
+1. **Hạn chế kiến trúc của `LLMEmbed` trên bài toán *long-tail* (`R52`):**
+   - **Nút thắt Causal Attention & tỷ lệ chiều `49 / 4145`:** `LLaMA-2-7B` là kiến trúc Decoder-only đơn chiều; toàn bộ thông tin hai chiều từ `BERT-large` và `RoBERTa-large` chỉ đi qua ma trận *Co-occurrence Pooling* $7 \times 7 = 49$ chiều (chiếm **1.18%** vector đầu vào), bị lấn át khi ghép nối với `4096` chiều trung bình của `LLaMA-2`.
+   - **Embedding space đóng băng chưa tối ưu phân cụm:** 3 backbone đóng băng học theo mục tiêu tiền huấn luyện (*next-token / MLM*) chứ không tối ưu theo *contrastive objective*, nên trên tập lệch nặng `R52` (18/52 lớp có ≤ 10 mẫu) mạng MLP tĩnh khó tách biên cho các lớp thiểu số (`Rare F1 = 0.00%`, `Macro-F1 = 49.85%`).
 2. **Vì sao `LLM2Vec + MLP` vượt trội chỉ với 1 backbone thay vì 3?**
    - **Bidirectional Attention (`is_causal=False`) + MNTP + Supervised Contrastive Learning** giúp một mình `Mistral-7B` hình thành *embedding space* hai chiều sắc nét mà không cần ghép nối ngoại lai (*external fusion*) thêm `BERT`/`RoBERTa` và ~25.89M tham số Fusion.
-   - Trên dữ liệu *long-tail* như **`R52`** (18/52 lớp có ≤ 10 mẫu), đầu **MLP phi tuyến** (*non-linear decision boundary*) khai thác trọn vẹn không gian ngữ nghĩa của `LLM2Vec`, vượt `LLMEmbed #15` **+2.51 pp Accuracy**, **+26.79 pp Macro-F1**, và kéo **Rare F1** từ **0.00% → 48.25%**.
-3. **2 lỗi cài đặt phát hiện trong mã nguồn gốc (`LLMEmbed-ACL2024/`):**
-   - **Double-Softmax:** [`DownstreamModel.py`](LLMEmbed-ACL2024/DownstreamModel.py) đặt `nn.Softmax(dim=1)` trước `nn.CrossEntropyLoss()` trong [`main.py`](LLMEmbed-ACL2024/main.py), gây bão hòa gradient.
-   - **Unmasked Mean Pooling:** [`llama2_embedding/rep_extract.py`](LLMEmbed-ACL2024/llama2_embedding/rep_extract.py) lấy trung bình cả token `<pad>` khi pad cứng `max_length = 1024`, làm loãng biểu diễn ngữ nghĩa.
+   - Đầu **MLP phi tuyến** (*non-linear decision boundary*) khai thác trọn vẹn không gian ngữ nghĩa của `LLM2Vec`, vượt `LLMEmbed` **+2.51 pp Accuracy**, **+26.79 pp Macro-F1**, và kéo **Rare F1** từ **0.00% → 48.25%**.
+3. **Tính chặt chẽ của giao thức thực nghiệm:** Bản tái hiện của nhóm sử dụng **10% stratified validation** (`seed=42`) để chọn `best_epoch` tránh *test leakage* và báo cáo trung bình **3 seeds `42/43/44`** trên `Kaggle Tesla T4` (riêng tập `MR` 50,000 mẫu được trích xuất song song 2 shard độc lập rồi ghép nguyên vẹn trước khi huấn luyện — tương đương toán học 100%).
 
 ---
 
