@@ -1,0 +1,118 @@
+{
+  "paper": "LLM2Vec: Large Language Models Are Secretly Powerful Text Encoders (BehnamGhader et al., COLM 2024)",
+  "base_model": "mistralai/Mistral-7B-Instruct-v0.2",
+  "mntp_model": "McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp",
+  "peft_model": "McGill-NLP/LLM2Vec-Mistral-7B-Instruct-v2-mntp-supervised",
+  "dataset": "mr",
+  "train_samples": 40000,
+  "test_samples": 10000,
+  "classes": 2,
+  "max_length": 512,
+  "doc_max_length": 400,
+  "precision": "fp16",
+  "extraction_seconds": 12250.071304736,
+  "logistic_regression": {
+    "accuracy": 0.9398,
+    "macro_f1": 0.9397999133118752,
+    "micro_f1": 0.9398,
+    "rare_macro_f1": null,
+    "medium_macro_f1": null,
+    "frequent_macro_f1": 0.9397999133118752
+  },
+  "llmembed_head_runs": [
+    {
+      "accuracy": 0.9584,
+      "macro_f1": 0.9583999400959138,
+      "micro_f1": 0.9584,
+      "rare_macro_f1": null,
+      "medium_macro_f1": null,
+      "frequent_macro_f1": 0.9583999400959138,
+      "seed": 42
+    },
+    {
+      "accuracy": 0.959,
+      "macro_f1": 0.9589996785574799,
+      "micro_f1": 0.959,
+      "rare_macro_f1": null,
+      "medium_macro_f1": null,
+      "frequent_macro_f1": 0.9589996785574799,
+      "seed": 43
+    },
+    {
+      "accuracy": 0.9589,
+      "macro_f1": 0.9588980431358337,
+      "micro_f1": 0.9589,
+      "rare_macro_f1": null,
+      "medium_macro_f1": null,
+      "frequent_macro_f1": 0.9588980431358337,
+      "seed": 44
+    }
+  ],
+  "llmembed_head_mean": {
+    "accuracy": 0.9587666666666667,
+    "macro_f1": 0.9587658872630759,
+    "micro_f1": 0.9587666666666667,
+    "rare_macro_f1": null,
+    "medium_macro_f1": null,
+    "frequent_macro_f1": 0.9587658872630759
+  },
+  "llmembed_head_std": {
+    "accuracy": 0.00032145502536639643,
+    "macro_f1": 0.0003209679681817669,
+    "micro_f1": 0.00032145502536639643,
+    "rare_macro_f1": null,
+    "medium_macro_f1": null,
+    "frequent_macro_f1": 0.0003209679681817669
+  },
+  "mlp_controlled_runs": [
+    {
+      "accuracy": 0.9617,
+      "macro_f1": 0.9616999352728905,
+      "micro_f1": 0.9617,
+      "rare_macro_f1": null,
+      "medium_macro_f1": null,
+      "frequent_macro_f1": 0.9616999352728905,
+      "seed": 42,
+      "best_epoch": 79,
+      "val_accuracy": 0.9595
+    },
+    {
+      "accuracy": 0.9604,
+      "macro_f1": 0.9603999984159999,
+      "micro_f1": 0.9604,
+      "rare_macro_f1": null,
+      "medium_macro_f1": null,
+      "frequent_macro_f1": 0.9603999984159999,
+      "seed": 43,
+      "best_epoch": 50,
+      "val_accuracy": 0.959
+    },
+    {
+      "accuracy": 0.9587,
+      "macro_f1": 0.9586993057353295,
+      "micro_f1": 0.9587,
+      "rare_macro_f1": null,
+      "medium_macro_f1": null,
+      "frequent_macro_f1": 0.9586993057353295,
+      "seed": 44,
+      "best_epoch": 78,
+      "val_accuracy": 0.9595
+    }
+  ],
+  "mlp_controlled_mean": {
+    "accuracy": 0.9602666666666666,
+    "macro_f1": 0.9602664131414066,
+    "micro_f1": 0.9602666666666666,
+    "rare_macro_f1": null,
+    "medium_macro_f1": null,
+    "frequent_macro_f1": 0.9602664131414066
+  },
+  "mlp_controlled_std": {
+    "accuracy": 0.0015044378795195706,
+    "macro_f1": 0.0015047684787408745,
+    "micro_f1": 0.0015044378795195706,
+    "rare_macro_f1": null,
+    "medium_macro_f1": null,
+    "frequent_macro_f1": 0.0015047684787408745
+  }
+}

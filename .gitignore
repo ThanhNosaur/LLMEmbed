@@ -1,0 +1,35 @@
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Experiment caches, artifacts, and temporary files
+tmp/
+output/
+outputs/
+tmp_output/
+kaggle_experiment/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Local working files: slide, tài liệu, bài báo (không đưa lên GitHub)
+BaoCaoBuoi1/
+slides/
+docs/
+Project-*.zip
+
+# LaTeX build files
+*.aux
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz

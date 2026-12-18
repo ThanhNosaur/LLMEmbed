@@ -1,0 +1,62 @@
+{
+  "method": "LLMEmbed",
+  "dataset": "r8",
+  "author_commit": "996c2c9",
+  "models": {
+    "llama2": "NousResearch/Llama-2-7b-chat-hf",
+    "bert": "google-bert/bert-large-uncased",
+    "roberta": "FacebookAI/roberta-large"
+  },
+  "llama_precision": "fp16",
+  "llama_max_length": {
+    "train": 1024,
+    "test": 1024
+  },
+  "epochs": 100,
+  "batch_size": 1024,
+  "optimizer": "Adam",
+  "lr": 0.0001,
+  "sigma": 0.1,
+  "validation": null,
+  "limit": null,
+  "train_samples": 5485,
+  "test_samples": 2189,
+  "runs": [
+    {
+      "seed": 42,
+      "accuracy": 0.9680219278209228,
+      "macro_f1": 0.7923366687145985,
+      "rare_macro_f1": null,
+      "medium_macro_f1": 0.0,
+      "frequent_macro_f1": 0.9055276213881125
+    },
+    {
+      "seed": 43,
+      "accuracy": 0.9716765646413887,
+      "macro_f1": 0.803345890864913,
+      "rare_macro_f1": null,
+      "medium_macro_f1": 0.0,
+      "frequent_macro_f1": 0.9181095895599006
+    },
+    {
+      "seed": 44,
+      "accuracy": 0.9693924166285975,
+      "macro_f1": 0.7966073165098155,
+      "rare_macro_f1": null,
+      "medium_macro_f1": 0.0,
+      "frequent_macro_f1": 0.9104083617255033
+    }
+  ],
+  "mean": {
+    "accuracy": 0.9696969696969697,
+    "macro_f1": 0.7974299586964424,
+    "medium_macro_f1": 0.0,
+    "frequent_macro_f1": 0.9113485242245054
+  },
+  "std": {
+    "accuracy": 0.0018462548580755462,
+    "macro_f1": 0.005550522337056001,
+    "medium_macro_f1": 0.0,
+    "frequent_macro_f1": 0.006343454099492636
+  }
+}
